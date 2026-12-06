@@ -34,6 +34,4 @@ Bài học: không tin code AI chỉ vì nó chạy được. Lỗi nghiêm tr�
 
 | Tuần | Việc chính | Giờ |
 |---|---|---|
-| Tuần 49 (30/11 – 06/12/2026) | LAB-1 estimate + proposal; LAB-2 chốt phạm vi, code, test, deploy | ___ h |
-
-*(Điền số giờ thật của bạn — AI không đo được thời gian bạn bỏ ra.)*
+| 30/11 – 06/12/2026 | LAB-1 estimate + proposal; LAB-2 chốt phạm vi, code, test, deploy | 8h |
