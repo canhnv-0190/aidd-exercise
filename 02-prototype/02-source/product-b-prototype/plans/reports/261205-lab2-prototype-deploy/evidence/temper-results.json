@@ -1,0 +1,5 @@
+{ "commands": [
+  { "command": "npm test", "exitCode": 0, "testCount": 20, "phase": "GREEN", "summary": "vitest: allocation rules + logger CSV parser" },
+  { "command": "npm run test:sql", "exitCode": 0, "testCount": 32, "phase": "GREEN", "summary": "SQL on PGlite with Supabase-like grants: roles, RLS, 日付逆転, 納品期限, dispatch, inbound, alarms" },
+  { "command": "npm run smoke -- http://localhost:3100", "exitCode": 0, "testCount": 19, "phase": "GREEN", "summary": "end-to-end against running app + real Supabase project" }
+] }

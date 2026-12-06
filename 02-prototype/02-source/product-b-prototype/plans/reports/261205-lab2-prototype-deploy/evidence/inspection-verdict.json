@@ -1,0 +1,77 @@
+{
+  "score": 9,
+  "criticalCount": 0,
+  "decision": "SEALED",
+  "acceptanceCovered": [
+    "Unauthenticated visitors cannot see app content — src/proxy.ts:22-28 (redirect pages to /login, 401 for /api), src/lib/api/require-signed-in-user.ts:11 (every route re-checks), supabase/sql/04-row-level-security.sql:12-13 (anon revoked, RLS app_is_staff); smoke: stranger 307->/login, /api/orders 401, REST with publishable key returns no lots",
+    "API routes read and write real Supabase tables — src/lib/supabase/create-supabase-server-client.ts:7 (cookie-bound client, user RLS), src/app/api/dashboard/route.ts:11-18 (reads), src/app/api/orders/[orderId]/allocation/route.ts:35 and src/app/api/orders/[orderId]/dispatch/route.ts:21 (writes via RPC); smoke: dashboard reads real data, allocate + dispatch succeed, shipment history updated",
+    "Allocation blocks date reversal per customer — supabase/sql/03-order-and-logger-functions.sql:27-29 (app_last_delivered_expiry per customer x SKU under row lock), src/app/api/orders/[orderId]/allocation/route.ts:25-29 (API re-evaluation, 409); npm run test:sql 32/32 exit 0 (re-run by reviewer); smoke: LOT-CHI002-A flagged 日付逆転 and allocation refused 409",
+    "Role rules enforced in API and database — src/lib/api/require-signed-in-user.ts:15-17 (API role gate), supabase/sql/02-write-functions.sql:4-13 (app_require_role in every SECURITY DEFINER write), supabase/sql/04-row-level-security.sql:13-14,24-27 (no direct table writes, execute revoked from anon); npm run test:sql role cases; smoke: WS 403 on allocate and on CSV import",
+    "No secret is exposed to the browser or committed — .gitignore:34-35 (.env* ignored, only .env.example allowed); grep of src/ shows only NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY used; grep of .next/static for sb_secret/SUPABASE_SECRET/postgresql:// returns nothing; scripts/setup-supabase-database.mjs:16-21 (no default password, never printed); scripts/check-supabase-connection.mjs:12-16 (masked output)",
+    "Demo accounts and mock list documented in README — README.md:9-21 (three demo accounts with roles and permissions; shared password is DEMO_PASSWORD, placeholder to fill before submission), README.md:88-100 (mock list with what a real build needs)"
+  ],
+  "regressionChecked": [
+    "Auth gate: proxy matcher and public paths (/login, /api/auth/*) vs every route under src/app/api calling requireSignedInUser",
+    "All 17 API route handlers: role lists match DB function roles (allocate WM; dispatch/inbound WM,WS; lot status and alarm review QA; CSV import WM,QA)",
+    "RLS and grants on all 19 tables in 01-schema.sql are covered by the loop in 04-row-level-security.sql; helper functions revoked; write functions executable only by authenticated",
+    "SECURITY DEFINER functions all set search_path = public",
+    "allocate_order: null/duplicate/partial allocations, wrong SKU, status, stock, 消費期限, 日付逆転, 納品期限, FOR UPDATE locks",
+    "dispatch_order: unallocated lines, lot quarantined after allocation, scan mismatch, vehicle temp band, lot+line locks",
+    "receive_inbound / change_lot_status INVALID and DUPLICATE paths mapped to 400/409 by src/lib/api/api-responses.ts:4",
+    "Secrets: .gitignore, .env.example placeholders only, client bundle grep, script masking, resolve-database-url percent-encoding",
+    "Re-ran npm test (20 passed, exit 0) and npm run test:sql (32/32, exit 0)"
+  ],
+  "contractStatus": "PASS",
+  "refuted": [],
+  "unproven": [],
+  "reachableRegressions": [],
+  "findings": [
+    {
+      "severity": "low",
+      "category": "security",
+      "location": "scripts/check-supabase-connection.mjs:16",
+      "summary": "Key masking keeps the first two '_'-separated parts; a legacy JWT key with no underscore would be printed whole. Local console only, and the project uses sb_publishable_/sb_secret_ keys.",
+      "disposition": "Defer"
+    },
+    {
+      "severity": "low",
+      "category": "data-integrity",
+      "location": "supabase/sql/03-order-and-logger-functions.sql:79",
+      "summary": "import_logger_file trusts client-computed readings, alarms and file hash; a WM/QA user calling the RPC directly could store fabricated or suppressed alarms. Role-gated; acceptable for a mock-data prototype.",
+      "disposition": "Defer"
+    },
+    {
+      "severity": "low",
+      "category": "docs",
+      "location": "README.md:19",
+      "summary": "Shared demo password is still a placeholder; must be filled with DEMO_PASSWORD before submitting to the instructor (human step).",
+      "disposition": "Defer"
+    },
+    {
+      "severity": "low",
+      "category": "config",
+      "location": "README.md:59",
+      "summary": "Disabling Supabase self-signup is a manual dashboard step that code cannot verify; RLS app_is_staff() already returns zero rows to self-signed-up users.",
+      "disposition": "Defer"
+    },
+    {
+      "severity": "nit",
+      "category": "validation",
+      "location": "supabase/sql/02-write-functions.sql:59",
+      "summary": "receive_inbound does not check production_date <= expiry_date or qty against expected_qty.",
+      "disposition": "Defer"
+    },
+    {
+      "severity": "nit",
+      "category": "validation",
+      "location": "supabase/sql/03-order-and-logger-functions.sql:65",
+      "summary": "Duplicate scans for the same line: the first matching element is used; harmless because mismatch still blocks.",
+      "disposition": "Defer"
+    }
+  ],
+  "riskGate": {
+    "touchesSensitiveArea": true,
+    "signoffRequired": true,
+    "humanSignedOff": true
+  }
+}

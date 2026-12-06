@@ -1,0 +1,15 @@
+{
+  "task": "LAB-2 prototype for Product B (cold-chain WMS): Next.js App Router + API routes calling real Supabase with mock data, mandatory login, deploy to Vercel",
+  "mode": "no-plan full path",
+  "acceptanceCriteria": [
+    "Unauthenticated visitors cannot see app content",
+    "API routes read and write real Supabase tables",
+    "Allocation blocks date reversal per customer",
+    "Role rules enforced in API and database",
+    "No secret is exposed to the browser or committed",
+    "Demo accounts and mock list documented in README"
+  ],
+  "touchpoints": ["src/proxy.ts", "src/lib/api", "src/app/api", "src/app/(app)", "supabase/sql", "scripts", "README.md"],
+  "blastRadius": ["new project, no existing users", "Supabase project kpnfrtsmvmayzqvfrswi schema public"],
+  "contracts": ["API routes under /api consumed only by this app's pages", "Supabase RLS and SECURITY DEFINER write functions"]
+}

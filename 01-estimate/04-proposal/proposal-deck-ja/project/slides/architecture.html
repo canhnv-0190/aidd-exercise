@@ -1,0 +1,13 @@
+<section id="architecture">
+<p class="eyebrow">04 · システム構成</p>
+<h2>AWS東京リージョンでの構成</h2>
+<div class="arch">
+<p class="layer">利用者・外部システム</p><p class="box u">事務所PC（Web）</p><p class="box u">モバイルWeb（倉庫・ドライバー）</p><p class="box u">ERP・データロガー（CSV）</p>
+<p class="layer">入口</p><p class="box e">CloudFront + WAF</p><p class="box e">ロードバランサー</p><p class="box e">SFTP（Transfer Family）</p>
+<p class="layer">アプリ（ECS）</p><p class="box a">API（NestJS）</p><p class="box a">ルート最適化（OR-Tools）</p><p class="box a">ワーカー（取込・警告・PDF）</p>
+<p class="layer">データ</p><p class="box d">PostgreSQL（RDS Multi-AZ）</p><p class="box d">Redis</p><p class="box d">S3（ファイル・エビデンス）</p>
+<p class="layer">外部サービス</p><p class="box x">企業IdP（OIDC）</p><p class="box x">地図サービス</p><p class="box x">企業メールリレー</p>
+</div>
+<p class="note">開発・テスト・UAT・本番の4環境。RTO 4時間、RPO 15分。ロガー／IoTのオンライン連携はオプションです。</p>
+<aside>上から下へ。RFPではデータロガーのCSV取込のみが基本範囲で、オンライン連携は基本パッケージ外です。</aside>
+</section>

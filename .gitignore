@@ -1,0 +1,20 @@
+# Secrets: never commit real env files
+.env*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+.vercel/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor / Office temp files
+.DS_Store
+~$*

@@ -1,0 +1,13 @@
+<section id="architecture">
+<p class="eyebrow">04 · Kiến trúc</p>
+<h2>Kiến trúc trên AWS Tokyo</h2>
+<div class="arch">
+<p class="layer">Người dùng, hệ thống ngoài</p><p class="box u">PC văn phòng (web)</p><p class="box u">Mobile web (kho, tài xế)</p><p class="box u">ERP · datalogger (file CSV)</p>
+<p class="layer">Cửa vào</p><p class="box e">CloudFront + WAF</p><p class="box e">Load balancer</p><p class="box e">SFTP (Transfer Family)</p>
+<p class="layer">Ứng dụng (ECS)</p><p class="box a">API (NestJS)</p><p class="box a">Tối ưu tuyến (OR-Tools)</p><p class="box a">Worker (import, cảnh báo, PDF)</p>
+<p class="layer">Dữ liệu</p><p class="box d">PostgreSQL (RDS Multi-AZ)</p><p class="box d">Redis</p><p class="box d">S3 (file, bằng chứng)</p>
+<p class="layer">Dịch vụ ngoài</p><p class="box x">IdP công ty (OIDC)</p><p class="box x">Dịch vụ bản đồ</p><p class="box x">Mail relay công ty</p>
+</div>
+<p class="note">4 môi trường dev / test / UAT / prod. RTO 4 giờ, RPO 15 phút. Kết nối IoT trực tiếp là hạng mục tùy chọn.</p>
+<aside>Đọc từ trên xuống. RFP chỉ yêu cầu nhận file CSV từ datalogger; kết nối trực tiếp nằm ngoài gói cơ bản.</aside>
+</section>
