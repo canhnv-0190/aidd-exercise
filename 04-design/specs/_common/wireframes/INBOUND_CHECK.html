@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>INBOUND_CHECK — Kiểm hàng nhập (wireframe mobile 390px)</title>
+<link rel="stylesheet" href="wireframe.css">
+<script src="clean-mode.js"></script>
+<style>
+  body { background: #e9e9e9; }
+  .board { width: 1440px; margin: 0 auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .phones { display: flex; gap: 30px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .col > .cap { font-weight: 700; font-size: 13px; }
+  .frame.mobile { margin: 0; background: #fff; min-height: 844px; }
+  .topbar .title { font-weight: 700; flex: 1; }
+  .topbar .who { font-size: 11px; color: #555; text-align: right; }
+  .line { border: 1px solid #bbb; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+  .line.sel { border: 2px solid #333; }
+  .line .t { font-weight: 700; }
+  .band { display: inline-block; border-radius: 10px; padding: 0 8px; font-size: 11px; border: 1px solid #777; }
+  .band.amb { background: #eee; } .band.chi { background: #e3f0ff; } .band.fro { background: #efe6ff; }
+  .field { min-width: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .input.filled { color: #222; }
+  .hint { font-size: 11px; color: #555; }
+  .seg { display: flex; } .seg span { flex: 1; text-align: center; border: 1px solid #555; padding: 10px; font-weight: 600; }
+  .seg .on { background: #333; color: #fff; }
+  .photo { width: 64px; height: 64px; border: 2px dashed #888; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #666; }
+  .sticky { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #ccc; padding: 10px 14px; display: flex; gap: 8px; }
+  .sticky .btn { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+  .res { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .res .big { font-size: 17px; font-weight: 800; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 2px 8px; font-size: 12px; }
+  .scan { display: flex; gap: 6px; } .scan .input { flex: 1; } .scan .btn { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div><b>INBOUND_CHECK — Kiểm hàng nhập</b> · mobile 390px (handy Android / điện thoại, máy dùng chung) · ① danh sách → ② form kiểm → ③ kết quả. Dữ liệu mẫu theo seed prototype, ngày 2026-12-06.</div>
+  <div class="phones">
+
+    <!-- ① DANH SÁCH -->
+    <div class="col">
+      <div class="cap">① Danh sách dòng nhập chờ kiểm hôm nay</div>
+      <div class="frame mobile">
+        <div class="topbar">
+          <span class="btn" style="padding:6px 10px"><span class="tag">A-1</span>←</span>
+          <span class="title"><span class="tag">A-2</span>Kiểm hàng nhập</span>
+          <span class="who"><span class="tag">A-3</span>Ito Ken · WS<br>09:42 JST</span>
+        </div>
+        <div class="main" style="gap:10px">
+          <div class="section"><span class="sec-label">B · Dòng chờ kiểm</span>
+            <div class="scan"><span class="input"><span class="tag">B-1</span>Quét mã dòng nhập / mã SKU</span><span class="btn">▣ Quét</span></div>
+            <div class="row" style="justify-content:space-between;margin-top:8px;font-size:12px">
+              <span><span class="tag">B-2</span>Ngày: <b>2026-12-06</b> (hôm nay)</span>
+              <span><span class="tag">B-3</span>Chờ <b>5</b> · đã kiểm <b>0</b></span>
+            </div>
+          </div>
+          <div class="line sel"><span class="tag" style="align-self:flex-start">B-4</span>
+            <span class="t">IL-02-1 · CHI-001 Bò Nhật thái lát 200g</span>
+            <span><span class="band chi">冷蔵 Mát</span> 国産牛スライス200g</span>
+            <span class="muted">APT-02 · Thịt bò Kyushu (mock) · ETA 10:00 · dự kiến 30 tray</span>
+          </div>
+          <div class="line"><span class="t">IL-01-1 · CHI-003 Đậu phụ non 300g</span>
+            <span><span class="band chi">冷蔵 Mát</span> 絹ごし豆腐300g</span>
+            <span class="muted">APT-01 · Sữa Hokkaido (mock) · ETA 09:00 · dự kiến 60 pack</span></div>
+          <div class="line"><span class="t">IL-01-2 · CHI-002 Sữa chua không đường 400g</span>
+            <span><span class="band chi">冷蔵 Mát</span> プレーンヨーグルト400g</span>
+            <span class="muted">APT-01 · Sữa Hokkaido (mock) · ETA 09:00 · dự kiến 80 cup</span></div>
+          <div class="line"><span class="t">IL-03-1 · AMB-001 Gạo Niigata 5kg</span>
+            <span><span class="band amb">常温 Thường</span> 新潟県産包装精米5kg</span>
+            <span class="muted">APT-03 · Nông sản Niigata (mock) · ETA 11:00 · dự kiến 100 bag</span></div>
+          <div class="line"><span class="t">IL-04-1 · FRO-003 Mì udon đông lạnh 5 phần</span>
+            <span><span class="band fro">冷凍 Đông</span> 冷凍うどん5食</span>
+            <span class="muted">APT-04 · Thực phẩm đông lạnh Kanto (mock) · ETA 12:00 · dự kiến 120 bag</span></div>
+          <div class="muted">Sắp xếp theo ETA rồi mã dòng. Bấm thẻ → ②.</div>
+          <div class="card"><b>Trạng thái khác của B</b>
+            <div class="ok" style="margin-top:6px;font-size:12px"><span class="tag">B-5</span>Rỗng: “Đã kiểm hết dòng nhập hôm nay.”</div>
+            <div class="alert" style="margin-top:6px;font-size:12px">Quét mã không khớp dòng chờ nào: <b>M_06</b> Không tìm thấy dữ liệu.</div>
+            <div class="warn" style="margin-top:6px;font-size:12px">QA / AUD mở màn này: trang 403 <b>M_05</b> (chỉ WS, WM được kiểm nhập).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② FORM -->
+    <div class="col">
+      <div class="cap">② Form kiểm dòng IL-02-1 (SKU làn bò, 消費期限)</div>
+      <div class="frame mobile" style="min-height:1500px">
+        <div class="topbar">
+          <span class="btn" style="padding:6px 10px">←</span>
+          <span class="title">Kiểm dòng IL-02-1</span>
+          <span class="who">Ito Ken · WS<br>09:44 JST</span>
+        </div>
+        <div class="main" style="gap:12px">
+          <div class="section"><span class="sec-label">C · Thông tin dòng</span>
+            <div class="kv">
+              <span>SKU</span><span><span class="tag">C-1</span><b>CHI-001</b> Bò Nhật thái lát 200g<br>国産牛スライス200g</span>
+              <span>NCC · hẹn</span><span><span class="tag">C-2</span>Thịt bò Kyushu (mock) · APT-02 · ETA 10:00</span>
+              <span>Dải nhiệt</span><span><span class="tag">C-3</span><span class="band chi">冷蔵 Mát</span> <b>0.0 … 5.0°C</b><br><span class="hint">phiên bản ngưỡng hiệu lực từ 2026-04-01</span></span>
+              <span>Dự kiến</span><span><span class="tag">C-4</span>30 tray</span>
+              <span>Quy tắc</span><span><span class="tag">C-5</span><span class="badge">消費期限 USE_BY</span> <span class="badge">Làn bò</span></span>
+            </div>
+          </div>
+
+          <div class="alert" style="font-size:12px"><span class="tag">D-14</span>Vùng lỗi form (ẩn khi không lỗi). Ví dụ: <b>M_33</b> Mã cá thể bò phải đúng 10 chữ số.</div>
+
+          <div class="section"><span class="sec-label">D · Kết quả kiểm</span>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="field"><label class="req"><span class="tag">D-1</span>Mã lô kho</label>
+                <div class="scan"><span class="input filled">LOT-CHI001-261206-01</span><span class="btn">▣</span></div>
+                <span class="hint">Gợi ý sẵn, sửa được / quét nhãn lô. 3–30 ký tự A–Z 0–9 -</span></div>
+              <div class="field"><label class="req"><span class="tag">D-2</span>Lô NCC (ロット)</label><span class="input filled">B-0414</span></div>
+              <div class="two">
+                <div class="field"><label class="req"><span class="tag">D-3</span>Số lượng nhận</label><span class="input filled">30</span><span class="hint">Dự kiến 30 tray</span></div>
+                <div class="field"><label class="req"><span class="tag">D-4</span>Ngày sản xuất</label><span class="input filled">2026-12-05</span></div>
+              </div>
+              <div class="field"><label class="req"><span class="tag">D-5</span>消費期限 (hạn tiêu thụ an toàn)</label><span class="input filled">2026-12-10</span>
+                <span class="hint">Nhãn đổi theo SKU: BEST_BEFORE → “賞味期限 (hạn dùng tốt nhất)”</span></div>
+              <div class="field"><label class="req"><span class="tag">D-6</span>Nhiệt độ đo (°C)</label><span class="input filled">3.8</span></div>
+              <div class="ok" style="font-size:12px"><span class="tag">D-7</span>3.8°C <b>trong dải</b> 冷蔵 0.0 … 5.0°C → lô sẽ <b>Khả dụng</b>.</div>
+              <div class="warn" style="font-size:12px">Ví dụ khi nhập 7.2: 7.2°C <b>ngoài dải</b> → lô sẽ <b>CÁCH LY</b>, vị trí đổi sang khu -Q.</div>
+              <div class="field"><label class="req"><span class="tag">D-8</span>Bao bì</label>
+                <div class="seg"><span class="on">✓ Đạt</span><span>✕ Không đạt</span></div>
+                <span class="hint">Không đạt (móp, rách, rò rỉ) → TỪ CHỐI, không tạo lô</span></div>
+              <div class="field"><label class="req"><span class="tag">D-9</span>Vị trí cất</label>
+                <div class="scan"><span class="input filled">C-01-03 (gợi ý · trống 12/20)</span><span class="btn">▣</span></div>
+                <span class="hint">Gợi ý: C-01-03 · C-01-04 · C-02-03 — chỉ vị trí cùng dải 冷蔵, đang mở</span></div>
+              <div class="field"><label class="req"><span class="tag">D-11</span>Mã cá thể bò 個体識別番号 (10 số)</label><span class="input filled">1234567891</span>
+                <span class="hint">Chỉ hiện với SKU làn bò</span></div>
+              <div class="field"><label><span class="tag">D-12</span>Ảnh (tối đa 3)</label>
+                <div class="row" style="gap:8px"><div class="photo">IMG 1</div><div class="photo">＋ Chụp</div></div>
+                <span class="hint">JPEG/PNG ≤ 5 MB mỗi ảnh</span></div>
+              <div class="field"><label><span class="tag">D-13</span>Ghi chú</label><span class="input">VD: thùng ngoài ẩm, hàng bên trong nguyên</span></div>
+            </div>
+          </div>
+          <div class="card" style="font-size:12px"><b>Biến thể SKU làn gạo (IL-03-1 · AMB-001, 賞味期限)</b>
+            <div class="field" style="margin-top:6px"><label class="req">賞味期限 (hạn dùng tốt nhất)</label><span class="input filled">2027-05-31</span></div>
+            <div class="field" style="margin-top:6px"><label class="req"><span class="tag">D-10</span>Nguồn gốc gạo 産地 (bắt buộc)</label><span class="input">VD: Niigata, Uonuma</span></div>
+            <div class="alert" style="margin-top:6px">Bỏ trống → <b>M_32</b> Hàng gạo bắt buộc nhập nguồn gốc.</div>
+          </div>
+        </div>
+        <div class="sticky">
+          <span class="btn" style="flex:1"><span class="tag">D-16</span>Huỷ</span>
+          <span class="btn primary" style="flex:2"><span class="tag">D-15</span>Ghi kết quả kiểm</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ KẾT QUẢ -->
+    <div class="col">
+      <div class="cap">③ Kết quả (hệ thống tự quyết định) + lỗi khi ghi</div>
+      <div class="frame mobile" style="min-height:1500px">
+        <div class="topbar"><span class="title">Kết quả kiểm (3 biến thể)</span><span class="who">Ito Ken · WS</span></div>
+        <div class="main" style="gap:14px">
+          <div class="ok res"><span class="tag" style="align-self:flex-start">E-1</span>
+            <span class="big">✓ ĐÃ NHẬN — ACCEPTED</span>
+            <span>Đã lưu. (M_10)</span>
+            <div class="kv"><span>Lô</span><span><b>LOT-CHI001-261206-01</b></span><span>Trạng thái</span><span>Khả dụng</span><span>Vị trí</span><span>C-01-03</span><span>Nhiệt đo</span><span>3.8°C (冷蔵 0.0 … 5.0°C)</span></div>
+          </div>
+          <div class="warn res"><span class="tag" style="align-self:flex-start">E-2</span>
+            <span class="big">! NHẬN NHƯNG CÁCH LY — QUARANTINED</span>
+            <span><b>M_30</b> Nhiệt 7.2°C ngoài dải 冷蔵. Lô được nhận nhưng chuyển CÁCH LY chờ QA.</span>
+            <div class="kv"><span>Lô</span><span><b>LOT-CHI002-261206-01</b></span><span>Trạng thái</span><span>Cách ly</span><span>Vị trí</span><span>C-Q-01 (khu cách ly, hệ thống tự đổi)</span></div>
+            <span class="hint">WS không giải phóng được — QA xử lý ở LOT_DETAIL.</span>
+          </div>
+          <div class="alert res"><span class="tag" style="align-self:flex-start">E-3</span>
+            <span class="big">✕ TỪ CHỐI — REJECTED</span>
+            <span><b>M_31</b> Bao bì không đạt. Dòng hàng bị TỪ CHỐI, không tạo lô.</span>
+            <div class="kv"><span>Dòng</span><span>IL-01-1 · CHI-003</span><span>Bằng chứng</span><span>2 ảnh đã lưu</span></div>
+          </div>
+          <div class="row" style="gap:8px">
+            <span class="btn primary" style="flex:2;min-height:48px;text-align:center;padding-top:14px"><span class="tag">E-4</span>Kiểm dòng tiếp theo</span>
+            <span class="btn" style="flex:1;min-height:48px;text-align:center;padding-top:14px"><span class="tag">E-5</span>Về danh sách</span>
+          </div>
+
+          <div class="card" style="font-size:12px;display:flex;flex-direction:column;gap:8px">
+            <b>Lỗi khi bấm D-15 (hiện ở D-14, form giữ nguyên dữ liệu)</b>
+            <div class="alert"><b>DUPLICATE</b> · M_12 Mã lô kho đã tồn tại. → sửa D-1 rồi gửi lại.</div>
+            <div class="alert"><b>BR_BAND_MISMATCH</b> · M_25 Dải nhiệt không khớp: cần 冷蔵. → vị trí D-9 thuộc dải khác.</div>
+            <div class="alert"><b>BR_TRACE_BEEF_FORMAT</b> · M_33 Mã cá thể bò phải đúng 10 chữ số.</div>
+            <div class="alert"><b>INVALID</b> · M_03 Nhiệt độ đo phải trong khoảng -60.0 – 60.0.</div>
+            <div class="warn"><b>STALE</b> · M_07 Dữ liệu đã thay đổi. Vui lòng tải lại màn hình. (dòng đã được người khác kiểm)</div>
+            <div class="warn">Mất mạng khi gửi · M_08 — bấm lại an toàn: cùng Idempotency-Key, không tạo lô trùng.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

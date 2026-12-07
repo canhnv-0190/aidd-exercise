@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>LOT_DETAIL — Chi tiết lô (wireframe)</title>
+<link rel="stylesheet" href="wireframe.css">
+<script src="clean-mode.js"></script>
+<style>
+  dl { display: grid; grid-template-columns: 170px 1fr; gap: 6px 10px; margin: 0; font-size: 13px; }
+  dt { color: #666; } dd { margin: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid #999; font-size: 13px; }
+  .timeline li { position: relative; padding: 0 0 12px 10px; }
+  .timeline li::before { content: ""; position: absolute; left: -25px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #555; }
+  .timeline li.hot::before { background: #c80; border-color: #c80; }
+  .overlay { background: rgba(0,0,0,.08); border: 1px dashed #999; border-radius: 6px; padding: 18px; display: flex; gap: 24px; align-items: flex-start; }
+  textarea.input { width: 100%; height: 70px; font: inherit; resize: none; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="sidebar">
+    <div class="brand">Cold Chain WMS</div>
+    <div class="nav">Tổng quan</div>
+    <div class="nav active">Tồn kho</div>
+    <div class="nav">Cảnh báo nhiệt</div>
+    <div class="nav">Lịch sử giao</div>
+    <div class="user">Sato Hanako · QA<br><span class="btn" style="margin-top:6px;padding:4px 10px">Đăng xuất</span></div>
+  </aside>
+
+  <main class="main">
+    <!-- A. Đầu trang -->
+    <div>
+      <div class="crumb"><span class="tag">A-1</span><u>← Tồn kho</u> › LOT-AMB001-A</div>
+      <div class="row" style="align-items:center;justify-content:space-between">
+        <div class="row" style="align-items:center">
+          <h1><span class="tag">A-2</span>Lô LOT-AMB001-A</h1>
+          <span class="badge" style="border-color:#c80;color:#c80"><span class="tag">A-3</span>Cách ly</span>
+          <span class="badge"><span class="tag">A-4</span>常温 thường</span>
+        </div>
+        <!-- F. Thao tác QA -->
+        <div class="row" style="align-items:center">
+          <span class="btn" style="color:#aaa;border-color:#ccc"><span class="tag">F-1</span>Cách ly</span>
+          <span class="btn primary"><span class="tag">F-2</span>Giải phóng</span>
+          <span class="btn danger"><span class="tag">F-3</span>Huỷ lô</span>
+        </div>
+      </div>
+      <div class="muted" style="text-align:right"><span class="tag">F-4</span>Lô đang Cách ly: chỉ QA được Giải phóng / Huỷ. Nút Cách ly chỉ bật khi lô Khả dụng (QA, WM).</div>
+    </div>
+
+    <div class="warn"><span class="tag">D-3</span><b>Lô đang cách ly nhưng còn phân bổ mở:</b> ORD-1002 (Siêu thị Sakura, 40). Đơn này sẽ bị chặn khi kiểm xuất (M_24) cho tới khi lô được giải phóng. Huỷ lô sẽ trả phần phân bổ này về cho đơn để WM phân bổ lại.</div>
+
+    <div class="two">
+      <!-- B. Thông tin lô -->
+      <section class="section">
+        <span class="sec-label">B · Thông tin lô</span>
+        <dl>
+          <dt><span class="tag">B-1</span>Sản phẩm</dt><dd>AMB-001 Gạo Niigata 5kg (新潟県産包装精米5kg)</dd>
+          <dt><span class="tag">B-2</span>Nhà cung cấp</dt><dd>SUP-001 Nông sản Niigata (mock) · lô NCC N-2611</dd>
+          <dt><span class="tag">B-3</span>Ngày sản xuất</dt><dd>2026-11-16</dd>
+          <dt><span class="tag">B-4</span>Hạn dùng</dt><dd>2027-05-15 <span class="badge">賞味期限 · hạn ngon nhất</span></dd>
+          <dt><span class="tag">B-5</span>Còn lại</dt><dd>160 ngày</dd>
+          <dt><span class="tag">B-6</span>Tồn khả dụng / nhận</dt><dd>50 / 120 bag <span class="muted">(đã giao 30 · đang phân bổ 40)</span></dd>
+          <dt><span class="tag">B-7</span>Vị trí</dt><dd>A-01-01 (khu A, 常温)</dd>
+          <dt><span class="tag">B-8</span>Ngày nhận</dt><dd>2026-11-18 08:15</dd>
+          <dt><span class="tag">B-9</span>Phiên bản dải nhiệt</dt><dd>AMBIENT v1 · 15–25°C · hiệu lực từ 2026-04-01</dd>
+        </dl>
+      </section>
+
+      <!-- C. Truy xuất -->
+      <section class="section">
+        <span class="sec-label">C · Truy xuất nguồn gốc</span>
+        <dl>
+          <dt><span class="tag">C-1</span>Làn truy xuất</dt><dd><span class="badge">米 gạo</span> (米トレーサビリティ法)</dd>
+          <dt><span class="tag">C-2</span>Nguồn gốc gạo</dt><dd>Niigata, Uonuma</dd>
+          <dt><span class="tag">C-4</span>Kiểm hàng nhập</dt><dd>2026-11-18 08:15 · 21.4°C · bao bì đạt · Nhận (WS Tanaka)</dd>
+        </dl>
+        <div class="card" style="margin-top:10px;font-size:13px">
+          <b>Biến thể khi SKU làn bò</b> (vd. LOT-CHI001-A, CHI-001 Bò Nhật thái lát):
+          <dl style="margin-top:6px">
+            <dt><span class="tag">C-1</span>Làn truy xuất</dt><dd><span class="badge">牛 bò</span> (牛トレーサビリティ法)</dd>
+            <dt><span class="tag">C-3</span>Mã cá thể (個体識別番号)</dt><dd>1234567890</dd>
+          </dl>
+          <span class="muted">Làn nội bộ: C-2, C-3 ẩn, chỉ hiện C-1 "nội bộ".</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="two">
+      <!-- D. Phân bổ & giao -->
+      <section class="section">
+        <span class="sec-label">D · Phân bổ mở và lịch sử giao của lô</span>
+        <h2><span class="tag">D-1</span>Phân bổ đang giữ</h2>
+        <table>
+          <thead><tr><th>Đơn</th><th>Khách</th><th>Ngày giao</th><th>SL</th><th>Trạng thái đơn</th></tr></thead>
+          <tbody><tr><td><u>ORD-1002</u></td><td>CUS-001 Siêu thị Sakura (mock)</td><td>2026-12-07</td><td>40</td><td>Đã phân bổ</td></tr></tbody>
+        </table>
+        <h2 style="margin-top:12px"><span class="tag">D-2</span>Khách đã nhận lô này</h2>
+        <table>
+          <thead><tr><th>Hoàn tất giao</th><th>Khách</th><th>Đơn</th><th>SL</th><th>Hạn ghi nhận</th></tr></thead>
+          <tbody><tr><td>2026-11-26 14:30</td><td>CUS-001 Siêu thị Sakura (mock)</td><td>ORD-0987</td><td>30</td><td>2027-05-15</td></tr></tbody>
+        </table>
+      </section>
+
+      <!-- E. Lịch sử sự kiện -->
+      <section class="section">
+        <span class="sec-label">E · Lịch sử sự kiện (chỉ ghi thêm, mới nhất trên cùng)</span>
+        <ol class="timeline">
+          <li class="hot"><span class="tag">E-1</span><b>2026-12-06 08:05 · Đổi trạng thái: Khả dụng → Cách ly</b><br>Lý do: Cảnh báo nhiệt DL-A01 khu A, đỉnh 27.3°C (07:20–07:50) · QA Sato Hanako</li>
+          <li><b>2026-12-05 16:20 · Phân bổ</b> · ORD-1002 (CUS-001) · 40 · WM Suzuki Ken</li>
+          <li><b>2026-11-26 14:30 · Xuất kho</b> · ORD-0987 → CUS-001 · 30 · WS Tanaka Jiro</li>
+          <li><b>2026-11-26 10:02 · Phân bổ</b> · ORD-0987 (CUS-001) · 30 · WM Suzuki Ken</li>
+          <li><b>2026-11-18 08:15 · Nhận hàng → Khả dụng</b> · 120 · 21.4°C · WS Tanaka Jiro</li>
+        </ol>
+        <span class="muted"><span class="tag">E-2</span>Không có sự kiện: "Lô chưa có sự kiện nào ngoài lúc nhận hàng."</span>
+      </section>
+    </div>
+
+    <!-- G. Modal lý do bắt buộc -->
+    <section class="section">
+      <span class="sec-label">G · Hộp thoại xác nhận đổi trạng thái (mở khi bấm F-1 / F-2 / F-3 — ví dụ: Huỷ lô)</span>
+      <div class="overlay">
+        <div class="modal" style="width:460px">
+          <h2><span class="tag">G-1</span>Huỷ lô LOT-AMB001-A?</h2>
+          <p style="margin:4px 0 10px"><span class="tag">G-2</span><span class="badge" style="border-color:#c80;color:#c80">Cách ly</span> → <span class="badge">Đã huỷ</span> · 50 bag sẽ bị loại khỏi tồn. Thao tác không hoàn tác được.</p>
+          <div class="warn" style="font-size:13px;margin-bottom:10px"><span class="tag">G-4</span>Lô còn phân bổ cho ORD-1002 (40). Huỷ lô sẽ trả 40 về cho đơn; đơn quay lại "Chờ phân bổ".</div>
+          <div class="field"><label class="req"><span class="tag">G-3</span>Lý do</label>
+            <textarea class="input" style="color:#222">Nhiệt khu A vượt 25°C 30 phút, kết quả kiểm tra cảm quan không đạt (hồ sơ DEV-2026-031).</textarea>
+            <span class="muted">Bắt buộc · 1–500 ký tự · lưu vào lịch sử sự kiện (không sửa được)</span></div>
+          <div class="alert" style="font-size:13px;margin:8px 0"><span class="tag">G-7</span>M_01: Vui lòng nhập Lý do. <span class="muted">(hiện khi để trống rồi bấm Xác nhận)</span></div>
+          <div class="row" style="justify-content:flex-end">
+            <span class="btn"><span class="tag">G-6</span>Huỷ bỏ</span>
+            <span class="btn danger"><span class="tag">G-5</span>Xác nhận huỷ lô</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;max-width:520px">
+          <div class="ok"><b>Thành công:</b> M_10 Đã lưu. Trạng thái lô và lịch sử sự kiện được tải lại.</div>
+          <div class="alert"><b>BR_INVALID_STATUS_TRANSITION</b> · M_34: Không thể chuyển lô từ Đã huỷ sang Khả dụng.</div>
+          <div class="alert"><b>FORBIDDEN</b> · M_05: Bạn không có quyền thực hiện thao tác này. <span class="muted">(vd. WM bấm Giải phóng qua URL cũ)</span></div>
+          <div class="card"><b>STALE</b> · M_07: Dữ liệu đã thay đổi. Vui lòng tải lại màn hình. <span class="btn" style="padding:3px 10px">Tải lại</span><br><span class="muted">Lô đã được người khác đổi trạng thái từ lúc mở màn hình.</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

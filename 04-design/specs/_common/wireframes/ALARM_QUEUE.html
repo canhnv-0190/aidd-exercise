@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ALARM_QUEUE — Hàng đợi cảnh báo nhiệt (desktop 1440px)</title>
+<link rel="stylesheet" href="wireframe.css">
+<script src="clean-mode.js"></script>
+<style>
+  .upload-grid { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 14px; align-items: start; }
+  .state-title { font-size: 12px; font-weight: 700; color: #555; margin-bottom: 6px; }
+  .overdue { border-color: #b00; background: #b00; color: #fff; font-weight: 700; }
+  .open-badge { font-weight: 700; }
+  tr.is-overdue td { background: #fff4f4; }
+  .hot { color: #b00; font-weight: 700; }
+  .filters { display: flex; gap: 8px; align-items: center; }
+  .chip { border: 1px solid #777; border-radius: 14px; padding: 4px 12px; font-size: 13px; }
+  .chip.on { background: #333; color: #fff; }
+  .modal-stage { background: rgba(0,0,0,.35); border-radius: 6px; padding: 28px; display: flex; justify-content: center; }
+  .modal { max-width: 620px; width: 620px; }
+  .radio { display: flex; gap: 8px; align-items: flex-start; border: 1px solid #bbb; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; }
+  .radio.sel { border: 2px solid #333; }
+  .textarea { border: 2px solid #b00; border-radius: 4px; min-height: 80px; padding: 8px 10px; color: #888; }
+  .kv { display: grid; grid-template-columns: 130px 1fr 130px 1fr; gap: 4px 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="frame" style="min-height:1500px">
+  <div class="sidebar">
+    <div class="brand">Product B · Cold Chain</div>
+    <div class="nav">Tổng quan</div>
+    <div class="nav">Tồn kho</div>
+    <div class="nav active">Cảnh báo nhiệt</div>
+    <div class="nav">Lịch sử giao</div>
+    <div class="user">Suzuki (QA)<br>Đăng xuất</div>
+  </div>
+  <div class="main">
+    <div class="row" style="justify-content:space-between">
+      <div><div class="crumb">Nhiệt độ / Cảnh báo nhiệt</div><h1>Hàng đợi cảnh báo nhiệt (温度逸脱アラーム)</h1></div>
+      <div class="muted">2026-12-06 13:58 JST</div>
+    </div>
+
+    <!-- A. Upload CSV -->
+    <div class="section"><span class="sec-label">A. Import CSV datalogger</span>
+      <div class="upload-grid">
+        <div>
+          <div class="field"><label class="req"><span class="tag">A-1</span>File CSV (device_id, recorded_at, value_c · UTF-8 · ≤ 10 MB)</label>
+            <div class="input">Chọn file… <span style="color:#222">logger-chilled-excursion.csv</span></div></div>
+          <p class="muted"><span class="tag">A-2</span>File mẫu: <u>vượt nhiệt khu lạnh</u> · <u>khu đông bình thường + dòng lỗi</u></p>
+          <span class="tag">A-3</span><span class="btn primary">Import CSV</span>
+          <div class="muted" style="margin-top:8px"><span class="tag">A-6</span>Đang xử lý nền… (file lớn: kết quả hiện ở hàng đợi khi xong)</div>
+        </div>
+        <div>
+          <div class="state-title">Trạng thái: import xong (M_37)</div>
+          <div class="warn"><span class="tag">A-4</span><b>Đã nhận 6 bản ghi, loại 3 dòng lỗi.</b> Tạo 0 cảnh báo.
+            <ul style="margin:6px 0 0;padding-left:18px;font-size:13px">
+              <li>Dòng 8: Thiết bị không đăng ký: DL-F09</li>
+              <li>Dòng 9: Thời điểm không hợp lệ: 2026-13-40T99:00:00Z</li>
+              <li>Dòng 10: Nhiệt độ không phải số: N/A</li>
+            </ul></div>
+        </div>
+        <div>
+          <div class="state-title">Trạng thái: file trùng (M_36)</div>
+          <div class="alert"><span class="tag">A-5</span><b>DUPLICATE</b> — File đã được import trước đó (2026-12-06 09:12). Không tạo bản ghi mới.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B. Bộ lọc -->
+    <div class="row" style="justify-content:space-between">
+      <div class="filters"><span class="tag">B-1</span>
+        <span class="chip on">Đang mở (3)</span><span class="chip">Đã review</span><span class="chip">Tất cả</span>
+        <span style="margin-left:14px"><span class="tag">B-2</span>☑ Chỉ quá hạn</span></div>
+      <div class="row" style="gap:10px">
+        <div class="card" style="padding:6px 12px"><span class="tag">B-3</span>Mở <b>3</b> · Quá hạn <b class="hot">2</b></div>
+        <span class="muted"><span class="tag">B-4</span>Tự làm mới mỗi 60 giây · <u>Làm mới</u></span>
+      </div>
+    </div>
+
+    <!-- C. Bảng cảnh báo -->
+    <div class="section"><span class="sec-label">C. Cảnh báo</span>
+      <table>
+        <thead><tr>
+          <th><span class="tag">C-1</span>Thiết bị</th><th><span class="tag">C-2</span>Khu</th><th><span class="tag">C-3</span>Dải</th>
+          <th><span class="tag">C-4</span>Bắt đầu (first)</th><th><span class="tag">C-5</span>Kết thúc (last)</th>
+          <th><span class="tag">C-6</span>Đỉnh (peak)</th><th><span class="tag">C-7</span>Số bản ghi</th><th><span class="tag">C-8</span>Thời lượng</th>
+          <th><span class="tag">C-9</span>Hạn review</th><th><span class="tag">C-10</span>Trạng thái</th><th><span class="tag">C-11</span></th>
+        </tr></thead>
+        <tbody>
+          <tr class="is-overdue"><td>DL-C01</td><td>Khu C</td><td><span class="badge">冷蔵 mát 0–5°C</span></td><td>2026-12-05 09:20</td><td>2026-12-05 09:40</td>
+            <td class="hot">8.4°C</td><td>5</td><td>20 phút</td><td>2026-12-05 09:35</td>
+            <td><span class="badge overdue">QUÁ HẠN</span> <span class="muted">đã gửi mail 2026-12-06 09:13</span></td><td><span class="btn">Review</span></td></tr>
+          <tr class="is-overdue"><td>DL-C01</td><td>Khu C</td><td><span class="badge">冷蔵 mát 0–5°C</span></td><td>2026-12-05 10:10</td><td>2026-12-05 10:15</td>
+            <td class="hot">6.0°C</td><td>2</td><td>5 phút</td><td>2026-12-05 10:25</td>
+            <td><span class="badge overdue">QUÁ HẠN</span> <span class="muted">đã gửi mail 2026-12-06 09:13</span></td><td><span class="btn">Review</span></td></tr>
+          <tr><td>DL-F01</td><td>Khu F</td><td><span class="badge">冷凍 đông ≤ -18°C</span></td><td>2026-12-06 13:50</td><td>2026-12-06 14:00</td>
+            <td class="hot">-15.2°C</td><td>3</td><td>10 phút</td><td>2026-12-06 14:05</td>
+            <td><span class="badge open-badge">Mở · còn 7 phút</span></td><td><span class="btn">Review</span></td></tr>
+        </tbody>
+      </table>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted">Sắp xếp: quá hạn trước, rồi hạn review sớm nhất. Giờ hiển thị JST.</span>
+        <span class="muted"><span class="tag">C-12</span>‹ 1 › · 50 dòng/trang</span></div>
+      <p class="muted">Trạng thái rỗng: "Không có cảnh báo mở".  Vai trò WM: cột C-11 ẩn (chỉ xem).</p>
+    </div>
+
+    <!-- D. Modal review -->
+    <div class="section"><span class="sec-label">D. Modal review cảnh báo (mở khi bấm C-11)</span>
+      <div class="modal-stage">
+        <div class="modal">
+          <h2>Review cảnh báo DL-C01 · Khu C</h2>
+          <div class="card"><span class="tag">D-1</span>
+            <div class="kv"><span>Dải</span><span>冷蔵 mát 0.0–5.0°C</span><span>Đỉnh</span><span class="hot">8.4°C</span>
+              <span>Bắt đầu</span><span>2026-12-05 09:20</span><span>Kết thúc</span><span>2026-12-05 09:40</span>
+              <span>Số bản ghi</span><span>5 (20 phút)</span><span>Hạn review</span><span class="hot">2026-12-05 09:35 · quá hạn</span>
+              <span>File nguồn</span><span>logger-chilled-excursion.csv</span><span>Bản ngưỡng</span><span>CHILLED v1 (từ 2026-04-01)</span></div></div>
+          <div style="margin-top:12px"><label class="req" style="font-size:12px"><span class="tag">D-2</span>Quyết định</label>
+            <div class="radio"><span>○</span><div><b>Không ảnh hưởng (NO_IMPACT)</b><div class="muted">Vượt ngắn, hàng không bị ảnh hưởng. Đóng cảnh báo.</div></div></div>
+            <div class="radio sel"><span>●</span><div><b>Cách ly lô trong khu (QUARANTINE_LOTS)</b><div class="muted">Ghi quyết định; sau khi lưu mở Tồn kho lọc theo Khu C để cách ly từng lô.</div></div></div>
+            <div class="radio"><span>○</span><div><b>Mở hồ sơ sai lệch (DEVIATION_CASE)</b><div class="muted">Cần điều tra, bằng chứng, khắc phục (E7).</div></div></div>
+          </div>
+          <div class="field" style="margin-top:8px"><label class="req"><span class="tag">D-3</span>Ghi chú (bắt buộc, ≤ 1000 ký tự)</label>
+            <div class="textarea">Cửa kho C mở lâu khi nhập hàng sáng 12/05…</div>
+            <span class="muted" style="color:#b00"><span class="tag">D-6</span>Vui lòng nhập Ghi chú. (M_01)</span></div>
+          <div class="row" style="justify-content:flex-end;margin-top:12px"><span class="tag">D-4</span><span class="btn">Huỷ</span><span class="tag">D-5</span><span class="btn primary">Lưu review</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>LOGIN — Đăng nhập (wireframe)</title>
+<link rel="stylesheet" href="wireframe.css">
+<script src="clean-mode.js"></script>
+<style>
+  .login-page { flex: 1; display: flex; gap: 40px; padding: 48px 56px; background: #f6f6f6; }
+  .login-main { width: 520px; display: flex; flex-direction: column; gap: 16px; }
+  .login-card { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 32px 36px; display: flex; flex-direction: column; gap: 18px; }
+  .logo { width: 64px; height: 64px; border: 2px dashed #888; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #777; }
+  .brand { display: flex; gap: 14px; align-items: center; }
+  .brand .name { font-size: 20px; font-weight: 700; }
+  .brand .sub { font-size: 13px; color: #555; }
+  .sso-btn { display: block; text-align: center; background: #333; color: #fff; border-radius: 6px; padding: 14px; font-weight: 700; font-size: 15px; }
+  .sso-btn.busy { background: #777; }
+  .footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #555; }
+  .lang .btn { padding: 4px 10px; font-size: 12px; }
+  .lang .btn.on { background: #333; color: #fff; }
+  .states { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-content: start; }
+  .state h2 { font-size: 13px; }
+  .mini { background: #fff; border: 1px solid #bbb; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .mini .sso-btn { padding: 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="login-page">
+    <div class="login-main">
+      <div class="crumb">LOGIN · desktop 1440 · trạng thái mặc định (chưa có phiên)</div>
+      <div class="login-card">
+        <div class="section">
+          <span class="sec-label">A · Khối thương hiệu</span>
+          <div class="brand">
+            <div class="logo"><span class="tag">A-1</span>LOGO</div>
+            <div>
+              <div class="name"><span class="tag">A-2</span>Kho lạnh Yuki — Quản lý kho 3 dải nhiệt</div>
+              <div class="sub"><span class="tag">A-3</span>ユキ低温物流 倉庫管理システム · 常温 / 冷蔵 / 冷凍</div>
+            </div>
+          </div>
+        </div>
+        <div class="section">
+          <span class="sec-label">B · Khối đăng nhập</span>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="muted"><span class="tag">B-1</span>Vùng thông báo (ẩn khi không có lỗi — xem các trạng thái bên phải)</div>
+            <span class="sso-btn"><span class="tag">B-2</span>Đăng nhập bằng tài khoản công ty</span>
+            <div style="font-size:13px;color:#444"><span class="tag">B-3</span>Bạn sẽ được chuyển sang trang đăng nhập của công ty (SSO). Quản trị viên, QA và quản lý kho cần xác thực 2 lớp (MFA).</div>
+            <div class="card" style="font-size:12px"><span class="tag">B-4</span><b>Máy dùng chung trong kho:</b> phiên tự khoá sau <b>5 phút</b> không thao tác. Hết ca hãy bấm Đăng xuất.</div>
+          </div>
+        </div>
+        <div class="section">
+          <span class="sec-label">C · Chân trang</span>
+          <div class="footer">
+            <span class="lang"><span class="tag">C-1</span><span class="btn">日本語</span> <span class="btn on">Tiếng Việt</span></span>
+            <span><span class="tag">C-3</span>v0.1.0 · STG</span>
+          </div>
+          <div style="font-size:12px;color:#555;margin-top:8px"><span class="tag">C-2</span>Không đăng nhập được? Liên hệ quản trị hệ thống (ADM) của kho — máy lẻ 210.</div>
+        </div>
+      </div>
+      <div class="muted">Màn hình không có ô email / mật khẩu: xác thực hoàn toàn ở IdP công ty (OIDC + PKCE qua Cognito). Prototype LAB-2 dùng email + mật khẩu — đã bỏ.</div>
+    </div>
+
+    <div class="states">
+      <div class="state">
+        <h2>① Đang chuyển hướng (sau khi bấm B-2)</h2>
+        <div class="mini">
+          <span class="sso-btn busy"><span class="tag">B-2</span>⟳ Đang chuyển sang trang đăng nhập công ty…</span>
+          <div class="muted">Nút bị vô hiệu hoá, chống bấm 2 lần. Trình duyệt đi tới AUTH-1 → IdP.</div>
+        </div>
+      </div>
+      <div class="state">
+        <h2>② Phiên hết hạn / máy dùng chung bị khoá</h2>
+        <div class="mini">
+          <div class="warn"><span class="tag">B-1</span><b>M_04</b> Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.<div class="muted">Lý do: không thao tác 5 phút trên máy dùng chung (WS).</div></div>
+          <span class="sso-btn">Đăng nhập bằng tài khoản công ty</span>
+          <div class="muted">Sau khi đăng nhập lại → quay về <code>/inbound</code> (URL đích được giữ).</div>
+        </div>
+      </div>
+      <div class="state">
+        <h2>③ Tài khoản chưa được cấp quyền / đã ngừng</h2>
+        <div class="mini">
+          <div class="alert"><span class="tag">B-1</span><b>M_05</b> Bạn không có quyền thực hiện thao tác này.<div class="muted">Tài khoản công ty <b>tanaka.k@yuki-logi.example</b> chưa được đăng ký trong hệ thống kho hoặc đã bị ngừng. Liên hệ ADM.</div></div>
+          <span class="sso-btn">Đăng nhập bằng tài khoản khác</span>
+        </div>
+      </div>
+      <div class="state">
+        <h2>④ IdP công ty lỗi / quá thời gian</h2>
+        <div class="mini">
+          <div class="alert"><span class="tag">B-1</span><b>M_09</b> Dịch vụ đăng nhập công ty (IdP) đang lỗi. Vui lòng thử lại sau.<div class="muted">Mã tham chiếu: 7f3c-21a9</div></div>
+          <span class="sso-btn">Thử lại</span>
+        </div>
+      </div>
+      <div class="state">
+        <h2>⑤ Vai trò đặc quyền chưa xác thực 2 lớp</h2>
+        <div class="mini">
+          <div class="alert"><span class="tag">B-1</span><b>M_05</b> Bạn không có quyền thực hiện thao tác này.<div class="muted">Vai trò QA yêu cầu MFA. Hãy bật xác thực 2 lớp ở tài khoản công ty rồi đăng nhập lại.</div></div>
+          <span class="sso-btn">Đăng nhập lại</span>
+        </div>
+      </div>
+      <div class="state">
+        <h2>⑥ Đã có phiên hợp lệ</h2>
+        <div class="mini">
+          <div class="ok">Không hiển thị LOGIN — chuyển thẳng về <b>DASHBOARD</b> (hoặc URL đích). Tài xế (DRV) → <b>DRIVER_SCHEDULE</b>.</div>
+        </div>
+      </div>
+      <div class="state" style="grid-column: span 2">
+        <h2>Luồng</h2>
+        <div class="mini" style="font-size:12px;display:block;line-height:1.7">
+          LOGIN (B-2) → <code>GET /api/v1/auth/oidc/authorize?return_to=/inbound</code> (AUTH-1) → IdP công ty (Cognito broker, MFA) →
+          <code>GET /api/v1/auth/oidc/callback</code> (AUTH-2: đối chiếu <code>users.idp_subject</code>, <code>is_active</code>, <code>user_roles</code>) →
+          Set-Cookie phiên HttpOnly → về URL đích. Lỗi → về LOGIN kèm <code>?error=</code> → B-1.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>DRIVER_SCHEDULE — Lịch trình tài xế (PWA, DRV)</title>
+<link rel="stylesheet" href="wireframe.css">
+<script src="clean-mode.js"></script>
+<style>
+  .phones { display: flex; gap: 24px; padding: 16px; align-items: flex-start; width: max-content; }
+  .phone-wrap > .cap { font-size: 12px; font-weight: 700; color: #444; margin: 0 0 6px; width: 390px; }
+  .frame.mobile { margin: 0; position: relative; }
+  .topbar .title { font-weight: 700; flex: 1; }
+  .net { font-size: 11px; border: 1px solid #777; border-radius: 10px; padding: 1px 8px; }
+  .net.off { border-color: #b00; color: #b00; font-weight: 700; }
+  .stop { border: 1px solid #bbb; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; background: #fff; font-size: 13px; }
+  .stop.cur { border: 2px solid #333; }
+  .stop.done { color: #888; background: #f6f6f6; }
+  .stop.brk { background: repeating-linear-gradient(45deg, #fafafa 0 6px, #eee 6px 12px); }
+  .stop .hd { display: flex; justify-content: space-between; font-weight: 700; }
+  .chip { display: inline-block; border: 1px solid #888; border-radius: 3px; padding: 0 4px; font-size: 11px; margin-right: 3px; }
+  .term { border: 2px solid #333; font-weight: 700; }
+  .countdown { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+  .meter { height: 10px; border: 1px solid #777; border-radius: 5px; background: #eee; overflow: hidden; margin: 4px 0; }
+  .meter > div { height: 100%; background: #555; }
+  .actionbar { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #ccc; padding: 10px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+  .actionbar .btn { text-align: center; padding: 14px 6px; min-height: 48px; }
+  .btn.disabled { opacity: .4; border-style: dashed; }
+  .overlay { position: absolute; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+  .stat { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="phones">
+
+  <!-- Frame 1: before shift -->
+  <div class="phone-wrap"><p class="cap">① 05:02 — trước khi bắt đầu ca, vừa nhận bản mới</p>
+  <div class="frame mobile">
+    <div class="topbar"><span class="tag">A-1</span><span class="title">Lịch trình hôm nay</span><span class="tag">A-3</span><span class="net">● Trực tuyến</span></div>
+    <div class="main">
+      <div class="muted"><span class="tag">A-2</span>2026-12-08 (Tue) · 佐藤 健 (DRV-012) · <span class="tag">A-4</span>Tuyến V01 · bản v3</div>
+      <div class="warn"><span class="tag">B-1</span><b>Tuyến đã cập nhật: bản v3</b> (phát hành 12-07 18:31).<br>Lý do: Thêm ORD-2033 (Tsubaki 鶴見) theo yêu cầu khách lúc 17:50.<br>Thay đổi: thêm điểm #5, điểm #6–#10 lùi 25–40 phút.
+        <div style="margin-top:6px"><span class="btn"><span class="tag">B-2</span>Đã xem</span></div></div>
+      <div class="card"><span class="tag">C-1</span><b>Chưa bắt đầu ca</b>
+        <div class="stat" style="margin-top:6px">
+          <div><span class="tag">C-5</span>Nghỉ giữa ca: <b>11h32</b><br><span class="muted">từ 12-07 17:30 (cần ≥ 11h)</span></div>
+          <div><span class="tag">C-6</span>Xe: 江東 400 か 10-01<br><span class="chip">冷蔵</span><span class="chip">冷凍</span></div>
+          <div>Kế hoạch ca: 05:00–16:10</div><div>Lái dự kiến: 5:50</div>
+        </div>
+      </div>
+      <h2 style="margin:4px 0 0">Điểm dừng (10 điểm · 2 nghỉ)</h2>
+      <div class="stop"><div class="hd"><span><span class="tag">D-1</span>Kho 新木場 DC</span><span>05:00–05:40</span></div>Nhận hàng, 点呼 trước ca</div>
+      <div class="stop"><div class="hd"><span>1 · Siêu thị Sakura 品川店</span><span>ETA 06:15</span></div>
+        <span class="tag">D-2</span>Khung nhận <b>06:00–08:00</b> · <span class="tag">D-3</span><span class="chip term">軒先</span><span class="chip">冷蔵 3</span><span class="chip">冷凍 1</span><br><span class="muted">ORD-2002 · 品川区東品川 (mock)</span></div>
+      <div class="stop"><div class="hd"><span>2 · Chuỗi Midori Mart 大井町店</span><span>ETA 06:40</span></div>Khung <b>06:30–07:30</b> · <span class="chip term">車上</span><span class="chip">冷蔵 2</span></div>
+      <div class="stop"><div class="hd"><span>3 · Cửa hàng Hikari 蒲田店</span><span>ETA 07:30</span></div>Khung <b>07:00–09:00</b> · <span class="chip term">軒先</span><span class="chip">冷蔵 4</span></div>
+      <div class="stop"><div class="hd"><span>4 · Siêu thị Aoba 川崎店</span><span>ETA 08:25</span></div>Khung <b>08:00–10:00</b> · <span class="chip term">車上</span><span class="chip">冷凍 2</span></div>
+      <div class="stop brk"><div class="hd"><span><span class="tag">D-4</span>Nghỉ 休憩 30 phút</span><span>09:10–09:40</span></div>Trước khi lái liên tục 4h · gần 大黒PA</div>
+      <div class="stop"><div class="hd"><span>5 · Minimart Tsubaki 横浜鶴見店 <span class="badge">mới</span></span><span>ETA 10:00</span></div>Khung <b>09:30–11:00</b> · <span class="chip term">軒先</span><span class="chip">冷蔵 2</span></div>
+      <div class="muted">… #6–#10, nghỉ 13:20–13:50</div>
+      <div class="stop"><div class="hd"><span><span class="tag">D-5</span>Về kho 新木場 DC</span><span>15:30–16:10</span></div>Trả vỏ, 点呼 sau ca</div>
+    </div>
+    <div class="actionbar"><span class="btn primary" style="grid-column:1/3"><span class="tag">E-1</span>Bắt đầu ca</span></div>
+  </div></div>
+
+  <!-- Frame 2: driving, offline -->
+  <div class="phone-wrap"><p class="cap">② 08:20 — đang lái, mất mạng (sự kiện chờ đồng bộ)</p>
+  <div class="frame mobile">
+    <div class="topbar"><span class="title">Lịch trình hôm nay</span><span class="net off">○ Ngoại tuyến · 1 chờ gửi</span></div>
+    <div class="main">
+      <div class="muted">2026-12-08 · 佐藤 健 · Tuyến V01 · bản v3</div>
+      <div class="card"><b>Đang trong ca</b> <span class="muted">từ 05:00</span>
+        <div style="margin-top:6px"><span class="tag">C-2</span>Lái liên tục (ước tính)</div>
+        <div class="countdown">còn 1:42</div>
+        <div class="meter"><div style="width:57%"></div></div>
+        <div class="muted">Đã lái 2:18 / 4:00 từ lần nghỉ đủ gần nhất · nghỉ kế hoạch 09:10</div>
+        <div style="margin-top:8px"><span class="tag">C-3</span>Nghỉ tích luỹ: <b>0 / 30 phút</b> <span class="muted">(chỉ tính lần ≥ 10 phút)</span></div>
+        <div class="stat" style="margin-top:8px"><div><span class="tag">C-4</span>Ràng buộc từ đầu ca: <b>3:20</b> / 13:00</div><div>Lái hôm nay: 2:18</div></div>
+      </div>
+      <div class="stop done"><div class="hd"><span>3 · Cửa hàng Hikari 蒲田店</span><span>✓ 07:55</span></div></div>
+      <div class="stop cur"><div class="hd"><span>4 · Siêu thị Aoba 川崎店</span><span>ETA 08:25</span></div>Khung <b>08:00–10:00</b> · <span class="chip term">車上</span><span class="chip">冷凍 2</span>
+        <div style="margin-top:6px"><span class="btn"><span class="tag">D-6</span>Giao hàng / POD →</span></div></div>
+      <div class="stop brk"><div class="hd"><span>Nghỉ 休憩 30 phút</span><span>09:10–09:40</span></div></div>
+      <div class="stop"><div class="hd"><span>5 · Minimart Tsubaki 横浜鶴見店</span><span>ETA 10:00</span></div>Khung 09:30–11:00 · <span class="chip term">軒先</span></div>
+      <div class="muted"><span class="tag">A-5</span>Đang ngoại tuyến: sự kiện được lưu mã hoá trên máy (tối đa 8h) và tự gửi khi có mạng. Bản tuyến hiển thị là bản đã tải lúc 05:01.</div>
+    </div>
+    <div class="actionbar"><span class="btn primary"><span class="tag">E-2</span>Bắt đầu nghỉ</span><span class="btn"><span class="tag">E-4</span>Kết thúc ca</span></div>
+  </div></div>
+
+  <!-- Frame 3: on break -->
+  <div class="phone-wrap"><p class="cap">③ 09:22 — đang nghỉ (nghỉ chưa đủ 30 phút)</p>
+  <div class="frame mobile">
+    <div class="topbar"><span class="title">Lịch trình hôm nay</span><span class="net">● Trực tuyến</span></div>
+    <div class="main">
+      <div class="muted">2026-12-08 · 佐藤 健 · Tuyến V01 · bản v3</div>
+      <div class="card"><b>Đang nghỉ</b> <span class="muted">từ 09:10</span>
+        <div class="countdown">12 phút</div>
+        <div style="margin-top:4px">Nghỉ tích luỹ: <b>12 / 30 phút</b></div>
+        <div class="meter"><div style="width:40%"></div></div>
+        <div class="muted">Cần nghỉ thêm 18 phút (một lần hoặc nhiều lần, mỗi lần ≥ 10 phút) để đặt lại đồng hồ lái liên tục. Lái liên tục hiện tại: 3:05.</div>
+      </div>
+      <div class="ok">Đã gửi: Bắt đầu nghỉ 09:10 ✓ · Bắt đầu ca 05:00 ✓</div>
+      <div class="stop brk cur"><div class="hd"><span>Nghỉ 休憩 30 phút</span><span>09:10–09:40</span></div>Kế hoạch: 大黒PA</div>
+      <div class="stop"><div class="hd"><span>5 · Minimart Tsubaki 横浜鶴見店</span><span>ETA 10:00</span></div>Khung 09:30–11:00 · <span class="chip term">軒先</span></div>
+      <div class="stop"><div class="hd"><span>6 · Siêu thị Sakura 大田店</span><span>ETA 11:00</span></div>Khung 10:30–12:00 · <span class="chip term">軒先</span></div>
+    </div>
+    <div class="actionbar"><span class="btn primary"><span class="tag">E-3</span>Kết thúc nghỉ</span><span class="btn disabled">Kết thúc ca</span></div>
+  </div></div>
+
+  <!-- Frame 4: end shift confirmation -->
+  <div class="phone-wrap"><p class="cap">④ 16:08 — xác nhận kết thúc ca</p>
+  <div class="frame mobile">
+    <div class="topbar"><span class="title">Lịch trình hôm nay</span><span class="net">● Trực tuyến</span></div>
+    <div class="main">
+      <div class="card"><b>Đang trong ca</b> · đã giao 10/10 điểm</div>
+      <div class="stop cur"><div class="hd"><span>Về kho 新木場 DC</span><span>15:30–16:10</span></div></div>
+    </div>
+    <div class="actionbar"><span class="btn disabled">Bắt đầu nghỉ</span><span class="btn primary">Kết thúc ca</span></div>
+    <div class="overlay"><div class="modal" style="width:340px">
+      <h2><span class="tag">F-1</span>Kết thúc ca?</h2>
+      <div style="font-size:13px">M_11: Bạn có chắc muốn kết thúc ca?</div>
+      <div class="stat" style="margin:10px 0"><div><span class="tag">F-2</span>Ràng buộc: <b>11:08</b></div><div>Lái: <b>5:52</b></div><div>Nghỉ: 2 lần · 60 phút</div><div>Ca sau: không sớm hơn <b>12-09 01:08</b> (9h)<br><span class="muted">nên từ 03:08 (nghỉ 11h)</span></div></div>
+      <div class="row" style="justify-content:flex-end"><span class="btn"><span class="tag">F-3</span>Quay lại</span><span class="btn primary"><span class="tag">F-4</span>Kết thúc ca</span></div>
+    </div></div>
+  </div></div>
+
+</div>
+</body>
+</html>

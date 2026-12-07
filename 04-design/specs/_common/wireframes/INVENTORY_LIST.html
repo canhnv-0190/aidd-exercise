@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>INVENTORY_LIST — Tồn kho theo lô (wireframe)</title>
+<link rel="stylesheet" href="wireframe.css">
+<script src="clean-mode.js"></script>
+<style>
+  .near td { background: #fff4f4; }
+  .near td.days { color: #b00; font-weight: 700; }
+  .zero td { color: #999; }
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .skel { height: 12px; background: #e3e3e3; border-radius: 3px; margin: 6px 0; }
+  a { color: #222; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="sidebar">
+    <div class="brand">Cold Chain WMS</div>
+    <div class="nav">Tổng quan</div>
+    <div class="nav active">Tồn kho</div>
+    <div class="nav">Cảnh báo nhiệt</div>
+    <div class="nav">Lịch sử giao</div>
+    <div class="user">Sato Hanako · QA<br><span class="btn" style="margin-top:6px;padding:4px 10px">Đăng xuất</span></div>
+  </aside>
+
+  <main class="main">
+    <div>
+      <div class="crumb">Tồn kho › Danh sách lô</div>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h1>Tồn kho theo lô</h1>
+        <span class="muted">2026-12-06 09:42 JST</span>
+      </div>
+      <div class="muted">Sắp theo hạn dùng tăng dần (FEFO). Bấm mã lô để xem chi tiết và lịch sử sự kiện.</div>
+    </div>
+
+    <!-- A. Bộ lọc -->
+    <section class="section">
+      <span class="sec-label">A · Bộ lọc</span>
+      <div class="row">
+        <div class="field" style="min-width:230px"><label><span class="tag">A-1</span>SKU</label><div class="input">Tất cả SKU (gõ mã / tên để tìm) ▾</div></div>
+        <div class="field"><label><span class="tag">A-2</span>Dải nhiệt</label><div class="input">Tất cả ▾</div></div>
+        <div class="field"><label><span class="tag">A-3</span>Trạng thái</label><div class="input">Khả dụng, Cách ly ▾</div></div>
+        <div class="field"><label><span class="tag">A-4</span>Hạn dùng đến ngày</label><div class="input">YYYY-MM-DD 📅</div></div>
+        <div class="field"><label><span class="tag">A-5</span>Vị trí</label><div class="input">VD: C-02</div></div>
+        <div class="field" style="min-width:auto"><label>&nbsp;</label><div class="input" style="color:#222"><span class="tag">A-6</span>☐ Chỉ lô cận hạn (≤ 7 ngày)</div></div>
+        <span class="btn primary"><span class="tag">A-7</span>Tìm</span>
+        <span class="btn"><span class="tag">A-8</span>Xoá lọc</span>
+      </div>
+    </section>
+
+    <!-- B. Tóm tắt -->
+    <section class="section">
+      <span class="sec-label">B · Tóm tắt theo kết quả lọc</span>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card"><span class="tag">B-1</span>Số lô<div class="num">13</div><span class="muted">tổng tồn khả dụng 1.310</span></div>
+        <div class="card"><span class="tag">B-2</span>Lô cận hạn (≤ 7 ngày)<div class="num" style="color:#b00">5</div><span class="muted">5 lô 消費期限 · 0 lô 賞味期限</span></div>
+        <div class="card"><span class="tag">B-3</span>Lô cách ly<div class="num">2</div><span class="muted">chờ QA quyết định</span></div>
+      </div>
+    </section>
+
+    <!-- C. Bảng lô -->
+    <section class="section">
+      <span class="sec-label">C · Danh sách lô</span>
+      <table>
+        <thead><tr>
+          <th><span class="tag">C-1</span>Mã lô</th>
+          <th><span class="tag">C-2</span>SKU</th>
+          <th><span class="tag">C-3</span>Dải</th>
+          <th><span class="tag">C-4</span>Hạn dùng ▲</th>
+          <th><span class="tag">C-5</span>Loại hạn</th>
+          <th><span class="tag">C-6</span>Còn (ngày)</th>
+          <th><span class="tag">C-7</span>Tồn / nhận</th>
+          <th><span class="tag">C-8</span>Vị trí</th>
+          <th><span class="tag">C-9</span>Trạng thái</th>
+        </tr></thead>
+        <tbody>
+          <tr class="near"><td><a href="#"><u>LOT-CHI001-B</u></a> <span class="tag">C-10</span></td><td>CHI-001 Bò Nhật thái lát 200g</td><td><span class="badge">冷蔵 mát</span></td><td>2026-12-07</td><td><span class="badge">消費</span></td><td class="days">1</td><td>30 / 30</td><td>C-01-02</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr class="near"><td><u>LOT-CHI003-A</u></td><td>CHI-003 Đậu phụ non 300g</td><td><span class="badge">冷蔵 mát</span></td><td>2026-12-08</td><td><span class="badge">消費</span></td><td class="days">2</td><td>50 / 50</td><td>C-03-01</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr class="near"><td><u>LOT-CHI004-A</u></td><td>CHI-004 Salad cắt sẵn 150g</td><td><span class="badge">冷蔵 mát</span></td><td>2026-12-09</td><td><span class="badge">消費</span></td><td class="days">3</td><td>50 / 50</td><td>C-03-02</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr class="near"><td><u>LOT-CHI001-A</u></td><td>CHI-001 Bò Nhật thái lát 200g</td><td><span class="badge">冷蔵 mát</span></td><td>2026-12-10</td><td><span class="badge">消費</span></td><td class="days">4</td><td>40 / 40</td><td>C-01-01</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr class="near"><td><u>LOT-CHI003-Q</u></td><td>CHI-003 Đậu phụ non 300g</td><td><span class="badge">冷蔵 mát</span></td><td>2026-12-11</td><td><span class="badge">消費</span></td><td class="days">5</td><td>40 / 40</td><td>C-Q-01</td><td><span class="badge" style="border-color:#c80;color:#c80">Cách ly</span></td></tr>
+          <tr><td><u>LOT-CHI002-A</u></td><td>CHI-002 Sữa chua không đường 400g</td><td><span class="badge">冷蔵 mát</span></td><td>2026-12-19</td><td><span class="badge">賞味</span></td><td>13</td><td>60 / 60</td><td>C-02-01</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr><td><u>LOT-CHI002-B</u></td><td>CHI-002 Sữa chua không đường 400g</td><td><span class="badge">冷蔵 mát</span></td><td>2026-12-26</td><td><span class="badge">賞味</span></td><td>20</td><td>60 / 60</td><td>C-02-02</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr><td><u>LOT-AMB001-A</u></td><td>AMB-001 Gạo Niigata 5kg</td><td><span class="badge">常温 thường</span></td><td>2027-05-15</td><td><span class="badge">賞味</span></td><td>160</td><td>50 / 120</td><td>A-01-01</td><td><span class="badge" style="border-color:#c80;color:#c80">Cách ly</span></td></tr>
+          <tr><td><u>LOT-AMB001-B</u></td><td>AMB-001 Gạo Niigata 5kg</td><td><span class="badge">常温 thường</span></td><td>2027-05-30</td><td><span class="badge">賞味</span></td><td>175</td><td>80 / 80</td><td>A-01-02</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr><td><u>LOT-FRO002-B</u></td><td>FRO-002 Kem vani 120ml</td><td><span class="badge">冷凍 đông</span></td><td>2027-08-03</td><td><span class="badge">賞味</span></td><td>240</td><td>100 / 100</td><td>F-02-02</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr><td><u>LOT-FRO001-A</u></td><td>FRO-001 Há cảo tôm đông lạnh 12 cái</td><td><span class="badge">冷凍 đông</span></td><td>2027-09-02</td><td><span class="badge">賞味</span></td><td>270</td><td>300 / 300</td><td>F-01-01</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr><td><u>LOT-AMB003-A</u></td><td>AMB-003 Cà ri rau đóng túi 200g</td><td><span class="badge">常温 thường</span></td><td>2027-10-02</td><td><span class="badge">賞味</span></td><td>300</td><td>200 / 200</td><td>A-02-01</td><td><span class="badge">Khả dụng</span></td></tr>
+          <tr><td><u>LOT-FRO002-A</u></td><td>FRO-002 Kem vani 120ml</td><td><span class="badge">冷凍 đông</span></td><td>2027-11-01</td><td><span class="badge">賞味</span></td><td>330</td><td>250 / 250</td><td>F-02-01</td><td><span class="badge">Khả dụng</span></td></tr>
+        </tbody>
+      </table>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <span class="muted"><span class="tag">C-11</span>Hàng nền đỏ = cận hạn (còn ≤ 7 ngày). Lô tồn 0 và lô đã huỷ không hiện trừ khi chọn trạng thái "Đã huỷ".</span>
+        <span class="muted"><span class="tag">C-12</span>Hiển thị 13 / 13 lô</span>
+      </div>
+    </section>
+
+    <!-- D. Trạng thái khác -->
+    <section class="section">
+      <span class="sec-label">D · Trạng thái khác của màn hình</span>
+      <div class="states">
+        <div class="card"><b><span class="tag">D-1</span>Đang tải lần đầu (skeleton)</b>
+          <div class="skel" style="width:95%"></div><div class="skel" style="width:90%"></div><div class="skel" style="width:92%"></div><div class="skel" style="width:88%"></div></div>
+        <div class="card"><b><span class="tag">D-2</span>Không có kết quả</b>
+          <p class="muted" style="font-size:13px">Không có lô nào khớp bộ lọc. Thử bỏ bớt điều kiện hoặc bấm "Xoá lọc".</p></div>
+        <div class="card"><b><span class="tag">D-3</span>Lỗi bộ lọc</b>
+          <div class="alert" style="font-size:13px">M_02: Hạn dùng đến ngày không đúng định dạng.</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

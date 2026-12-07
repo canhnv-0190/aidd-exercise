@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Product B — Wireframe index</title>
+<link rel="stylesheet" href="wireframe.css"><script src="clean-mode.js"></script>
+<style>.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:center}.flow .card{text-align:center}.arrow{text-align:center;color:#777}</style></head>
+<body><div class="frame"><div class="main">
+<h1>Product B — Cold Chain WMS · Wireframe chi tiết</h1>
+<p class="muted">Mở từng màn hình bên dưới; thêm <code>?clean</code> vào URL để ẩn huy hiệu đánh số. Huy hiệu khớp ID item ở mục 4 của screen spec.</p>
+<div class="section"><span class="sec-label">Luồng chính</span>
+<div class="flow">
+<a class="card" href="LOGIN.html"><b>LOGIN</b><br><span class="muted">SSO công ty</span></a>
+<div class="arrow">→</div>
+<a class="card" href="DASHBOARD.html"><b>DASHBOARD</b><br><span class="muted">menu theo vai trò</span></a>
+<div class="arrow">→</div>
+<div class="card"><b>Theo vai trò</b><br><span class="muted">WS · WM · QA · DSP · DRV</span></div>
+</div></div>
+<div class="section"><span class="sec-label">Nhập → tồn → xuất (WS, WM, QA)</span>
+<div class="flow">
+<a class="card" href="INBOUND_CHECK.html"><b>INBOUND_CHECK</b><br><span class="muted">mobile · nhận / cách ly / từ chối</span></a>
+<div class="arrow">→ lô</div>
+<a class="card" href="INVENTORY_LIST.html"><b>INVENTORY_LIST</b><br><span class="muted">tra cứu lô</span></a>
+<div class="arrow">→</div>
+<a class="card" href="LOT_DETAIL.html"><b>LOT_DETAIL</b><br><span class="muted">QA cách ly / giải phóng / huỷ</span></a>
+<a class="card" href="ORDER_ALLOCATION.html"><b>ORDER_ALLOCATION</b><br><span class="muted">FEFO · 消費期限 · khung hạn · 日付逆転</span></a>
+<div class="arrow">→</div>
+<a class="card" href="OUTBOUND_DISPATCH.html"><b>OUTBOUND_DISPATCH</b><br><span class="muted">mobile · quét lô, nhiệt xe, seal</span></a>
+<div class="arrow">→</div>
+<div class="card"><b>shipment_history</b><br><span class="muted">mốc 日付逆転 lần sau</span></div>
+</div></div>
+<div class="section"><span class="sec-label">HACCP (QA)</span>
+<div class="flow"><a class="card" href="ALARM_QUEUE.html"><b>ALARM_QUEUE</b><br><span class="muted">upload CSV logger · review ≤ 15'</span></a>
+<div class="arrow">→ cách ly</div><a class="card" href="LOT_DETAIL.html"><b>LOT_DETAIL</b></a></div></div>
+<div class="section"><span class="sec-label">Lập lịch giao — giờ lái 2024 (DSP, DRV)</span>
+<div class="flow"><a class="card" href="ROUTE_PLANNING.html"><b>ROUTE_PLANNING</b><br><span class="muted">tối ưu · validator · phát hành</span></a>
+<div class="arrow">→ phát hành</div><a class="card" href="DRIVER_SCHEDULE.html"><b>DRIVER_SCHEDULE</b><br><span class="muted">PWA tài xế · ghi giờ làm</span></a>
+<div class="arrow">→ giờ làm</div><div class="card"><b>driver_work_events</b><br><span class="muted">dữ liệu cho lần lập sau</span></div></div></div>
+</div></div></body></html>

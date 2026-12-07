@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ROUTE_PLANNING — Lập tuyến giao (DSP)</title>
+<link rel="stylesheet" href="wireframe.css">
+<script src="clean-mode.js"></script>
+<style>
+  /* Gantt local helpers — times are minutes from 00:00 JST, axis 04:00–22:00 (240..1320) */
+  .gantt { border: 1px solid #bbb; border-radius: 6px; font-size: 12px; }
+  .g-row { display: grid; grid-template-columns: 250px 1fr 120px; border-top: 1px solid #ddd; min-height: 44px; }
+  .g-row.head { border-top: 0; background: #eee; min-height: 26px; font-weight: 600; }
+  .g-row.compact { min-height: 28px; }
+  .g-label { padding: 5px 8px; border-right: 1px solid #ddd; }
+  .g-total { padding: 5px 8px; border-left: 1px solid #ddd; color: #444; }
+  .g-track { position: relative; background: repeating-linear-gradient(90deg, #fff 0, #fff calc(100%/18 - 1px), #eee calc(100%/18 - 1px), #eee calc(100%/18)); }
+  .blk { position: absolute; top: 9px; height: 26px; left: calc((var(--s) - 240) / 1080 * 100%); width: calc((var(--e) - var(--s)) / 1080 * 100%);
+         border: 1px solid #555; border-radius: 3px; background: #d9d9d9; font-size: 10px; line-height: 24px; text-align: center; overflow: hidden; white-space: nowrap; }
+  .compact .blk { top: 5px; height: 18px; line-height: 16px; }
+  .blk.depot { background: #bdbdbd; }
+  .blk.stop { background: #fff; }
+  .blk.brk { background: repeating-linear-gradient(45deg, #f2f2f2 0 4px, #cfcfcf 4px 8px); }
+  .blk.bar { background: #e6e6e6; text-align: left; padding-left: 6px; }
+  .blk.ghost { border: 2px dashed #e8590c; background: #fff7f0; color: #e8590c; top: 4px; height: 36px; z-index: 3; }
+  .vio { position: absolute; top: 2px; bottom: 2px; left: calc((var(--s) - 240) / 1080 * 100%); width: calc((var(--e) - var(--s)) / 1080 * 100%); z-index: 1; }
+  .vio.hard { border: 2px solid #b00; background: rgba(187,0,0,.08); }
+  .vio.warn { border: 2px solid #c80; background: rgba(204,136,0,.10); }
+  .axis { position: relative; height: 26px; }
+  .axis span { position: absolute; top: 5px; transform: translateX(-50%); font-size: 11px; color: #555; }
+  .chip { display: inline-block; border: 1px solid #888; border-radius: 3px; padding: 0 4px; font-size: 10px; margin-right: 3px; }
+  .hard-txt { color: #b00; font-weight: 700; } .warn-txt { color: #a60; font-weight: 700; }
+  .layout2 { display: grid; grid-template-columns: 1fr 420px; gap: 16px; }
+  .vio-item { border-left: 4px solid #b00; padding: 6px 8px; margin-bottom: 6px; background: #fff4f4; font-size: 12px; }
+  .vio-item.w { border-left-color: #c80; background: #fffaf0; }
+  .progress { height: 10px; border: 1px solid #777; border-radius: 5px; background: #eee; overflow: hidden; }
+  .progress > div { height: 100%; background: #555; }
+  .state-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .toast { position: absolute; right: 8px; top: -14px; background: #333; color: #fff; padding: 4px 10px; border-radius: 4px; font-size: 11px; z-index: 5; }
+  .below { width: 1440px; margin: 24px auto; background: #fff; padding: 20px 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .btn.disabled { opacity: .45; border-style: dashed; }
+  textarea.input { width: 100%; height: 64px; font: inherit; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="sidebar">
+    <div class="brand">Product B · Cold Chain</div>
+    <div class="nav">Tổng quan</div>
+    <div class="nav">Đơn xuất</div>
+    <div class="nav active">Lập tuyến giao</div>
+    <div class="user">山本 里奈 (mock) · DSP<br><span class="btn" style="padding:2px 8px;margin-top:6px">Đăng xuất</span></div>
+  </aside>
+  <main class="main">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><div class="crumb">Lập lịch giao › Lập tuyến giao</div><h1>ROUTE_PLANNING — Lập tuyến giao</h1></div>
+      <div class="muted">2026-12-07 (Mon) 18:22 JST</div>
+    </div>
+
+    <!-- A. Thanh điều khiển phương án -->
+    <div class="section"><span class="sec-label">A · Phương án ngày giao</span>
+      <div class="row">
+        <div class="field"><label class="req"><span class="tag">A-1</span>Ngày giao</label><div class="input" style="color:#222">2026-12-08 (Tue)</div></div>
+        <div class="field"><label><span class="tag">A-2</span>Kho xuất phát</label><div class="input" style="color:#222">新木場 DC (江東区) · 04:30–22:00</div></div>
+        <div class="field"><label><span class="tag">A-3</span>Xe × tài xế khả dụng</label><div class="input" style="color:#222">12 xe · 12 tài xế <u>Chọn…</u></div></div>
+        <span class="btn primary"><span class="tag">A-4</span>Tạo phương án</span>
+        <div style="margin-left:auto;text-align:right">
+          <div><span class="tag">A-5</span><span class="badge">Phương án v3 · ready · đã chỉnh tay 2 lần</span></div>
+          <div class="muted">Bản đang hiệu lực: v2 — phát hành 2026-12-07 16:40 bởi 山本 里奈</div>
+          <div class="muted"><span class="tag">A-6</span>Quy tắc giờ lái: RV-2024-04 (hiệu lực từ 2024-04-01) · <span class="tag">A-7</span>Job: opt:2031</div>
+        </div>
+      </div>
+      <div class="state-strip" style="margin-top:12px">
+        <div class="card"><span class="tag">A-8</span><b>Tiến trình job</b> <span class="muted">(trạng thái khi đang chạy — ví dụ)</span>
+          <div class="row" style="justify-content:space-between;margin:6px 0 4px"><span>Bước 3/5 · Giải mô hình OR-Tools</span><span>02:41 / tối đa 05:00</span></div>
+          <div class="progress"><div style="width:62%"></div></div>
+          <div class="muted" style="margin-top:4px">① Gom đơn ✓ ② Ma trận quãng đường ✓ (cache 97%, Google 3%) ③ Giải mô hình… ④ Ghi tuyến ⑤ Kiểm tra giờ lái</div>
+        </div>
+        <div class="card"><b>Kết quả lần chạy gần nhất</b> <span class="muted">(trạng thái hiện tại)</span>
+          <div class="row" style="justify-content:space-between;margin:6px 0 4px"><span>Hoàn tất lúc 18:05 · tổng 03:12</span><span>Ma trận ước tính (không có dữ liệu đường): 0.8%</span></div>
+          <div class="progress"><div style="width:100%"></div></div>
+          <div class="muted" style="margin-top:4px">Sau đó chỉnh tay 2 lần (DLV-3), lần cuối 18:19 — đã kiểm tra lại ràng buộc.</div>
+        </div>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(6,1fr);margin-top:12px">
+        <div class="card"><span class="tag">A-9</span>Xe dùng<div class="num">12/12</div></div>
+        <div class="card"><span class="tag">A-10</span>Điểm đã xếp<div class="num">161</div><span class="muted">/ 168 đơn</span></div>
+        <div class="card"><span class="tag">A-11</span>Chưa xếp<div class="num">7</div></div>
+        <div class="card" style="border-color:#b00"><span class="tag">A-12</span>Vi phạm cứng<div class="num hard-txt">1</div></div>
+        <div class="card" style="border-color:#c80"><span class="tag">A-13</span>Cảnh báo<div class="num warn-txt">3</div></div>
+        <div class="card"><span class="tag">A-14</span>Tổng lái / km<div class="num" style="font-size:20px">78:40</div><span class="muted">1.642 km</span></div>
+      </div>
+    </div>
+
+    <!-- B. Timeline -->
+    <div class="section"><span class="sec-label">B · Timeline theo xe (04:00 – 22:00)</span>
+      <div class="row" style="margin-bottom:8px;justify-content:space-between">
+        <div class="muted">Chú thích: <span class="tag">B-4</span><span class="chip" style="background:#bdbdbd">Kho</span><span class="tag">B-5</span><span class="chip">Điểm giao</span><span class="tag">B-6</span><span class="chip" style="background:repeating-linear-gradient(45deg,#f2f2f2 0 4px,#cfcfcf 4px 8px)">Nghỉ 休憩</span><span class="chip" style="border:2px solid #b00">Vi phạm cứng</span><span class="chip" style="border:2px solid #c80">Cảnh báo</span> · Kéo thả điểm giao giữa các xe / đổi thứ tự</div>
+        <div class="row"><span class="btn"><span class="tag">B-10</span>Hoàn tác</span><span class="btn"><span class="tag">B-11</span>Chỉ hiện xe có vi phạm</span></div>
+      </div>
+      <div class="gantt" style="position:relative">
+        <div class="g-row head"><div class="g-label"><span class="tag">B-2</span>Xe · khoang · tài xế</div>
+          <div class="axis"><span class="tag" style="position:absolute;left:2px;top:6px;transform:none">B-1</span>
+            <span style="left:5.56%">05</span><span style="left:11.11%">06</span><span style="left:16.67%">07</span><span style="left:22.22%">08</span><span style="left:27.78%">09</span><span style="left:33.33%">10</span><span style="left:38.89%">11</span><span style="left:44.44%">12</span><span style="left:50%">13</span><span style="left:55.56%">14</span><span style="left:61.11%">15</span><span style="left:66.67%">16</span><span style="left:72.22%">17</span><span style="left:77.78%">18</span><span style="left:83.33%">19</span><span style="left:88.89%">20</span><span style="left:94.44%">21</span></div>
+          <div class="g-total"><span class="tag">B-9</span>Lái / ràng buộc</div></div>
+
+        <!-- V01 佐藤 -->
+        <div class="g-row"><div class="g-label"><b>V01</b> 江東 400 か 10-01 · 4t<br><span class="chip">冷蔵 1.8t · 72%</span><span class="chip">冷凍 1.2t · 64%</span><br><span class="tag">B-3</span>佐藤 健 (DRV-012) ▾</div>
+          <div class="g-track">
+            <div class="blk depot" style="--s:300;--e:340">Kho</div>
+            <div class="blk stop" style="--s:375;--e:395">1</div><div class="blk stop" style="--s:400;--e:420">2</div><div class="blk stop" style="--s:450;--e:475">3</div><div class="blk stop" style="--s:505;--e:525">4</div>
+            <div class="blk brk" style="--s:550;--e:580">休憩</div>
+            <div class="blk ghost" style="--s:588;--e:650">ORD-2033→5</div>
+            <div class="blk stop" style="--s:660;--e:680">6</div><div class="blk stop" style="--s:710;--e:730">7</div><div class="blk stop" style="--s:765;--e:785">8</div><div class="blk stop" style="--s:820;--e:840">9</div><div class="blk stop" style="--s:870;--e:895">10</div>
+            <div class="blk depot" style="--s:930;--e:970">Kho</div>
+            <span class="toast"><span class="tag">B-8</span>Đang kiểm tra lại ràng buộc… (thả ORD-2033 vào V01 vị trí 5)</span>
+          </div>
+          <div class="g-total">5:50 / 11:10<br><span class="muted">10 điểm</span></div></div>
+
+        <!-- V02 田中 HARD -->
+        <div class="g-row"><div class="g-label"><b>V02</b> 江東 400 か 10-02 · 3t<br><span class="chip">冷蔵 2.0t · 81%</span><br>田中 誠 (DRV-007) ▾ <span class="hard-txt">● 1 cứng</span></div>
+          <div class="g-track">
+            <div class="vio hard" style="--s:430;--e:740"><span class="tag" style="position:absolute;right:2px;top:-1px">B-7</span></div>
+            <div class="blk depot" style="--s:390;--e:430">Kho</div>
+            <div class="blk stop" style="--s:480;--e:495">1</div><div class="blk stop" style="--s:545;--e:560">2</div><div class="blk stop" style="--s:615;--e:630">3</div><div class="blk stop" style="--s:680;--e:695">4</div><div class="blk stop" style="--s:740;--e:755">5</div>
+            <div class="blk brk" style="--s:755;--e:785">休憩</div>
+            <div class="blk stop" style="--s:810;--e:825">6</div><div class="blk stop" style="--s:860;--e:875">7</div>
+            <div class="blk depot" style="--s:910;--e:940">Kho</div>
+          </div>
+          <div class="g-total">5:45 / 9:10<br><span class="hard-txt">lái liên tục 4.2h</span></div></div>
+
+        <!-- V03 鈴木 WARN -->
+        <div class="g-row"><div class="g-label"><b>V03</b> 江東 400 か 10-05 · 4t<br><span class="chip">冷凍 2.5t · 77%</span><br>鈴木 大輔 (DRV-021) ▾ <span class="warn-txt">● 2 cảnh báo</span></div>
+          <div class="g-track">
+            <div class="vio warn" style="--s:240;--e:300"></div>
+            <div class="vio warn" style="--s:1080;--e:1120"></div>
+            <div class="blk depot" style="--s:300;--e:340">Kho</div>
+            <div class="blk stop" style="--s:370;--e:390">1</div><div class="blk stop" style="--s:425;--e:445">2</div><div class="blk stop" style="--s:480;--e:500">3</div>
+            <div class="blk brk" style="--s:540;--e:570">休憩</div>
+            <div class="blk stop" style="--s:590;--e:610">4</div><div class="blk stop" style="--s:650;--e:670">5</div><div class="blk stop" style="--s:710;--e:730">6</div>
+            <div class="blk brk" style="--s:780;--e:810">休憩</div>
+            <div class="blk stop" style="--s:840;--e:860">7</div><div class="blk stop" style="--s:900;--e:920">8</div><div class="blk stop" style="--s:960;--e:980">9</div><div class="blk stop" style="--s:1020;--e:1040">10</div>
+            <div class="blk depot" style="--s:1080;--e:1120">Kho</div>
+          </div>
+          <div class="g-total">8:20 / <span class="warn-txt">13:40</span><br><span class="muted">nghỉ trước ca 10.5h</span></div></div>
+
+        <!-- compact rows -->
+        <div class="g-row compact"><div class="g-label"><b>V04</b> 10-03 · 3t 冷蔵 · 伊藤 陽介</div><div class="g-track"><div class="blk bar" style="--s:360;--e:920">14 điểm · 1 nghỉ</div></div><div class="g-total">6:10 / 9:20 ✓</div></div>
+        <div class="g-row compact"><div class="g-label"><b>V05</b> 10-04 · 4t 冷蔵+冷凍 · 渡辺 浩</div><div class="g-track"><div class="blk bar" style="--s:330;--e:1000">16 điểm · 2 nghỉ</div></div><div class="g-total">6:55 / 11:10 ✓</div></div>
+        <div class="g-row compact"><div class="g-label"><b>V06</b> 10-06 · 4t 冷蔵 · 高橋 翔 <span class="warn-txt">●</span></div><div class="g-track"><div class="vio warn" style="--s:300;--e:1050"></div><div class="blk bar" style="--s:300;--e:1050">17 điểm · 2 nghỉ</div></div><div class="g-total">9:00 / 12:30 <span class="warn-txt">⚠</span></div></div>
+        <div class="g-row compact"><div class="g-label"><b>V07</b> 10-07 · 3t 冷凍 · 中村 亮</div><div class="g-track"><div class="blk bar" style="--s:390;--e:900">13 điểm · 1 nghỉ</div></div><div class="g-total">5:40 / 8:30 ✓</div></div>
+        <div class="g-row compact"><div class="g-label"><b>V08</b> 10-08 · 2t 冷蔵 · 小林 拓也</div><div class="g-track"><div class="blk bar" style="--s:420;--e:930">15 điểm · 1 nghỉ</div></div><div class="g-total">5:20 / 8:30 ✓</div></div>
+        <div class="g-row compact"><div class="g-label"><b>V09</b> 10-09 · 4t 冷蔵+冷凍 · 加藤 誠司</div><div class="g-track"><div class="blk bar" style="--s:300;--e:970">18 điểm · 2 nghỉ</div></div><div class="g-total">7:05 / 11:10 ✓</div></div>
+        <div class="g-row compact"><div class="g-label"><b>V10</b> 10-10 · 3t 冷蔵 · 吉田 光</div><div class="g-track"><div class="blk bar" style="--s:360;--e:890">14 điểm · 1 nghỉ</div></div><div class="g-total">5:35 / 8:50 ✓</div></div>
+        <div class="g-row compact"><div class="g-label"><b>V11</b> 10-11 · 4t 冷凍 · 山田 剛</div><div class="g-track"><div class="blk bar" style="--s:330;--e:960">15 điểm · 2 nghỉ</div></div><div class="g-total">6:30 / 10:30 ✓</div></div>
+        <div class="g-row compact"><div class="g-label"><b>V12</b> 10-12 · 2t 冷蔵 · 松本 健太</div><div class="g-track"><div class="blk bar" style="--s:450;--e:910">12 điểm · 1 nghỉ</div></div><div class="g-total">4:50 / 7:40 ✓</div></div>
+      </div>
+      <div class="muted" style="margin-top:6px"><span class="tag">B-12</span>Bấm một điểm giao → khung chi tiết: <b>#2 Chuỗi Midori Mart 大井町店 (CUS-002)</b> · khung nhận 06:30–07:30 · ETA 06:40 · ETD 07:00 · 車上渡し · 冷蔵 180kg + 冷凍 60kg · ORD-2011</div>
+    </div>
+
+    <div class="layout2">
+      <!-- D. Unassigned -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="section"><span class="sec-label">D · Đơn chưa xếp tuyến (7)</span>
+          <table>
+            <tr><th><span class="tag">D-1</span>Đơn</th><th>Điểm giao</th><th>Dải · kg</th><th>Khung nhận</th><th><span class="tag">D-2</span>Lý do không xếp được</th><th></th></tr>
+            <tr><td>ORD-2041</td><td>Cửa hàng Hikari 羽田店 (CUS-003)</td><td>冷蔵 · 420</td><td>06:00–07:00</td><td><code>BR_TIME_WINDOW</code> — xe sớm nhất đến 07:25</td><td><span class="tag">D-3</span>⠿</td></tr>
+            <tr><td>ORD-2055</td><td>Siêu thị Aoba 練馬店 (CUS-004)</td><td>冷凍 · 1.350</td><td>08:00–11:00</td><td>Vượt sức chứa* — đơn 1.350kg &gt; khoang 冷凍 lớn nhất (1.200kg)</td><td>⠿</td></tr>
+            <tr><td>ORD-2060</td><td>Minimart Tsubaki 八王子店 (CUS-005)</td><td>常温 · 90</td><td>09:00–17:00</td><td><code>BR_COMPARTMENT_BAND</code> — không xe nào có khoang 常温</td><td>⠿</td></tr>
+            <tr><td>ORD-2063</td><td>Siêu thị Sakura 町田店 (CUS-001)</td><td>冷蔵 · 260</td><td>13:00–15:00</td><td><code>BR_DRIVER_DAILY_BINDING</code> — xếp vào xe gần nhất sẽ vượt 15h</td><td>⠿</td></tr>
+            <tr><td colspan="6" class="muted">+ 3 đơn khác (ORD-2064, ORD-2070, ORD-2071) · * lý do vượt sức chứa chưa có mã trong error-codes.md — hiển thị chữ, xem câu hỏi mở</td></tr>
+          </table>
+        </div>
+        <div class="section" style="min-height:220px"><span class="sec-label">C · Bản đồ</span>
+          <div style="height:200px;border:1px solid #bbb;background:#f2f2f2;display:flex;align-items:center;justify-content:center;color:#777">
+            <span class="tag">C-1</span>Bản đồ tuyến V02 (đang chọn) — 7 điểm, 新木場 DC → 品川 → 大田 → 川崎 → 新木場 · 142 km
+          </div>
+        </div>
+      </div>
+
+      <!-- E. Violations -->
+      <div class="section"><span class="sec-label">E · Vi phạm và cảnh báo</span>
+        <div class="row" style="margin-bottom:8px"><span class="tag">E-1</span><span class="badge" style="border-color:#b00">Cứng 1</span><span class="badge" style="border-color:#c80">Cảnh báo 3</span><span class="badge">Tất cả</span></div>
+        <div class="vio-item"><span class="tag">E-2</span><span class="hard-txt">CỨNG · R_CONTINUOUS</span> · V02<br>M_40: Tài xế 田中 誠: lái liên tục 4.2h chưa nghỉ đủ 30 phút (07:10–12:20).<br><span class="muted">2026-12-08 · thực tế 250 phút / giới hạn 240 phút</span> <span class="tag">E-3</span><u>Xem trên timeline</u></div>
+        <div class="vio-item w"><span class="warn-txt">CẢNH BÁO · R_DAILY_BINDING</span> · V03<br>M_41: Tài xế 鈴木 大輔: thời gian ràng buộc ngày 13.7h vượt 13h.<br><span class="muted">05:00–18:40 · cứng ở 15h</span> <u>Xem</u></div>
+        <div class="vio-item w"><span class="warn-txt">CẢNH BÁO · R_REST</span> · V03<br>M_42: Tài xế 鈴木 大輔: nghỉ giữa 2 ca 10.5h, cần ≥ 11h.<br><span class="muted">12-07 18:30 → 12-08 05:00 · cứng dưới 9h</span> <u>Xem</u></div>
+        <div class="vio-item w"><span class="warn-txt">CẢNH BÁO · R_DRIVING_2DAY</span> · V06<br>M_43: Tài xế 高橋 翔: giờ lái trung bình 2 ngày 9.4h vượt 9h.<br><span class="muted">12-07 (9.8h) + 12-08 (9.0h). Ngày 12-09 chưa lập: phải lái ≤ 9.0h, nếu không thành vi phạm cứng.</span> <u>Xem</u></div>
+        <div class="muted"><span class="tag">E-4</span>Kiểm tra lần cuối: 18:19:42 · RV-2024-04 · dữ liệu ca thực tế đến 12-07 18:10</div>
+      </div>
+    </div>
+
+    <!-- F. Footer -->
+    <div class="row" style="justify-content:flex-end;border-top:1px solid #ccc;padding-top:12px">
+      <span class="muted" style="margin-right:auto">Cảnh báo được phép phát hành kèm lý do. Vi phạm cứng phải sửa trước.</span>
+      <span class="btn"><span class="tag">F-1</span>Tải lại</span>
+      <span class="btn primary disabled"><span class="tag">F-2</span>Phát hành (còn 1 vi phạm cứng)</span>
+    </div>
+  </main>
+</div>
+
+<!-- Secondary states -->
+<div class="below">
+  <div>
+    <h2>Trạng thái: hộp thoại phát hành lại (đã gỡ hết vi phạm cứng, đang có bản v2 hiệu lực)</h2>
+    <div class="modal" style="max-width:600px">
+      <h2><span class="tag">G-1</span>Phát hành phương án v3 cho 2026-12-08</h2>
+      <div class="muted" style="margin-bottom:8px"><span class="tag">G-2</span>Thay thế bản v2 (phát hành 12-07 16:40). Thay đổi: 2 tuyến (V01, V02) · 1 đơn chuyển xe · 2 tài xế sẽ nhận bản mới (佐藤 健, 田中 誠).</div>
+      <div class="muted" style="margin-bottom:8px"><span class="tag">G-3</span>Quy tắc giờ lái áp dụng: RV-2024-04 — gắn vào bản phát hành.</div>
+      <div class="warn" style="margin-bottom:8px"><span class="tag">G-4</span>3 cảnh báo sẽ được phát hành kèm lý do:<br>· R_DAILY_BINDING 鈴木 大輔 13.7h · R_REST 鈴木 大輔 10.5h · R_DRIVING_2DAY 高橋 翔 9.4h</div>
+      <div class="field" style="margin-bottom:8px"><label class="req"><span class="tag">G-5</span>Lý do chấp nhận cảnh báo</label><textarea class="input">Khách Aoba đổi giờ nhận; 鈴木 đã đồng ý, ngày 12-09 xếp ca muộn.</textarea></div>
+      <div class="field" style="margin-bottom:12px"><label class="req"><span class="tag">G-6</span>Lý do sửa sau phát hành</label><textarea class="input">Thêm ORD-2033 (Tsubaki 鶴見) theo yêu cầu khách lúc 17:50.</textarea><span class="muted">Bắt buộc vì ngày này đã có bản phát hành. 1–500 ký tự.</span></div>
+      <div class="row" style="justify-content:flex-end"><span class="btn"><span class="tag">G-7</span>Huỷ</span><span class="btn primary"><span class="tag">G-8</span>Xác nhận phát hành</span></div>
+    </div>
+  </div>
+  <div>
+    <h2>Trạng thái: phát hành bị chặn khi kiểm tra lại ở máy chủ</h2>
+    <div class="alert" style="margin-bottom:16px"><b>R_CONTINUOUS</b> — M_40: Tài xế 田中 誠: lái liên tục 4.2h chưa nghỉ đủ 30 phút (07:10–12:20).<br><span class="muted">Máy chủ kiểm tra lại lúc phát hành (dữ liệu ca thực tế mới) và trả 409 BLOCKED. Hộp thoại đóng, panel E cập nhật.</span></div>
+    <h2>Trạng thái: job lỗi</h2>
+    <div class="alert" style="margin-bottom:16px">M_09: Dịch vụ bản đồ đang lỗi. Vui lòng thử lại sau. <span class="muted">(job opt:2032 dừng ở bước ② — phương án giữ trạng thái draft, bản v2 vẫn hiệu lực)</span> <span class="btn">Tạo lại</span></div>
+    <h2>Trạng thái: phương án có tuyến ước tính &gt; 24h</h2>
+    <div class="alert">R_ESTIMATE_24H — M_46: Tuyến V05 ước tính quá 24h, không thể phát hành.</div>
+  </div>
+</div>
+</body>
+</html>

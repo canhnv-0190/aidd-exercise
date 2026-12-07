@@ -1,5 +1,7 @@
 # 04 — Design (Wireframe · Architecture · Detail Design)
 
+> **LAB-4:** bộ thiết kế nằm ở [`specs/`](./specs/README.md), theo layout spec-standard của công ty (QC-01 0.32.0). Các thư mục `01-…04-` bên dưới là khung vòng đời ban đầu, hiện để trống.
+
 | Thư mục | Nội dung |
 |---|---|
 | `01-wireframe/` | Sitemap, screen flow, wireframe (link Figma/ảnh xuất) |

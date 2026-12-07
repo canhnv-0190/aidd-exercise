@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>DASHBOARD — Tổng quan ca làm việc (wireframe)</title>
+<link rel="stylesheet" href="wireframe.css">
+<script src="clean-mode.js"></script>
+<style>
+  .head { display: flex; justify-content: space-between; align-items: flex-end; }
+  .grid4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card .lbl { font-size: 12px; color: #555; }
+  .card .num.red { color: #b00; }
+  .band { display: inline-block; border-radius: 10px; padding: 0 8px; font-size: 12px; border: 1px solid #777; }
+  .band.amb { background: #eee; } .band.chi { background: #e3f0ff; } .band.fro { background: #efe6ff; }
+  .st-q { color: #c60; font-weight: 600; }
+  .overdue td { background: #fff4f4; }
+  .link { color: #333; text-decoration: underline; font-size: 12px; }
+  .variants { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .skel { background: #e4e4e4; border-radius: 4px; height: 14px; margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="frame" style="min-height:1250px">
+  <div class="sidebar">
+    <div class="brand">Kho lạnh Yuki</div>
+    <div class="nav active">Tổng quan</div>
+    <div class="nav">Kiểm hàng nhập</div>
+    <div class="nav">Tồn kho</div>
+    <div class="nav">Đơn xuất &amp; phân bổ</div>
+<div class="nav">Kiểm xuất</div>
+    <div class="nav">Cảnh báo nhiệt</div>
+    <div class="nav">Lịch sử giao</div>
+    <div class="user">Sato Yumi<br>Quản lý kho (WM)<br><span class="btn" style="margin-top:6px;padding:3px 8px;font-size:12px">Đăng xuất</span></div>
+  </div>
+  <div class="main">
+    <div class="section">
+      <span class="sec-label">A · Đầu trang</span>
+      <div class="head">
+        <div>
+          <div class="crumb">Trang chủ / Tổng quan · khung chung theo common-spec §1</div>
+          <h1><span class="tag">A-1</span>Tổng quan ca làm việc</h1>
+          <div class="muted"><span class="tag">A-4</span>Xin chào Sato Yumi · Quản lý kho (WM) — hiển thị theo vai trò</div>
+        </div>
+        <div style="text-align:right">
+          <div><span class="tag">A-2</span><b>2026-12-06 (土) 09:42 JST</b> · cập nhật lúc 09:42:10 · tự làm mới 60 giây</div>
+          <span class="btn"><span class="tag">A-3</span>⟳ Làm mới</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert" style="font-size:13px"><span class="tag">G-1</span>Khung lỗi từng phần (ẩn khi bình thường): “Không tải được Cảnh báo nhiệt — M_08. Các thẻ khác vẫn hiển thị.” <span class="btn" style="padding:2px 8px;font-size:12px">Thử lại</span></div>
+
+    <div class="section">
+      <span class="sec-label">B · Tồn khả dụng theo 3 dải nhiệt (WM · WS · QA)</span>
+      <div class="grid4">
+        <div class="card"><span class="tag">B-1</span><span class="band amb">常温 Thường</span> <span class="muted">15.0 … 25.0°C · hiệu lực từ 2026-04-01</span>
+          <div class="row" style="margin-top:8px;gap:24px">
+            <div><div class="lbl">Lô khả dụng</div><div class="num">3</div></div>
+            <div><div class="lbl">Tổng số lượng</div><div class="num">400</div></div>
+            <div><div class="lbl">Lô cách ly</div><div class="num">0</div></div>
+          </div></div>
+        <div class="card"><span class="tag">B-2</span><span class="band chi">冷蔵 Mát</span> <span class="muted">0.0 … 5.0°C · hiệu lực từ 2026-04-01</span>
+          <div class="row" style="margin-top:8px;gap:24px">
+            <div><div class="lbl">Lô khả dụng</div><div class="num">6</div></div>
+            <div><div class="lbl">Tổng số lượng</div><div class="num">290</div></div>
+            <div><div class="lbl">Lô cách ly</div><div class="num red">2</div></div>
+          </div></div>
+        <div class="card"><span class="tag">B-3</span><span class="band fro">冷凍 Đông</span> <span class="muted">≤ -18.0°C · hiệu lực từ 2026-04-01</span>
+          <div class="row" style="margin-top:8px;gap:24px">
+            <div><div class="lbl">Lô khả dụng</div><div class="num">3</div></div>
+            <div><div class="lbl">Tổng số lượng</div><div class="num">650</div></div>
+            <div><div class="lbl">Lô cách ly</div><div class="num">0</div></div>
+          </div></div>
+      </div>
+      <div style="margin-top:8px"><span class="tag">B-4</span><span class="link">Xem tồn kho theo lô →</span> <span class="muted">(INVENTORY_LIST)</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="section">
+        <span class="sec-label">C · Lô đang cách ly (WM · QA · WS chỉ số)</span>
+        <div class="row" style="justify-content:space-between">
+          <div><div class="muted">Tổng lô cách ly</div><div class="num" style="font-size:26px;font-weight:700;color:#c60"><span class="tag">C-1</span>2</div></div>
+          <div><span class="tag">C-3</span><span class="link">Xem tất cả lô cách ly →</span></div>
+        </div>
+        <table style="margin-top:8px">
+          <tr><th colspan="6"><span class="tag">C-2</span>5 lô cách ly mới nhất (bấm dòng → LOT_DETAIL)</th></tr>
+          <tr><th>Lô</th><th>SKU</th><th>Dải</th><th>Lý do</th><th>Từ lúc</th><th>Vị trí</th></tr>
+          <tr><td>LOT-CHI002-261206-01</td><td>CHI-002 Sữa chua 400g</td><td><span class="band chi">Mát</span></td><td>Nhiệt nhập 7.2°C ngoài dải</td><td>12-06 08:55</td><td>C-Q-01</td></tr>
+          <tr><td>LOT-CHI003-Q</td><td>CHI-003 Đậu phụ non</td><td><span class="band chi">Mát</span></td><td>Cảnh báo DL-C01</td><td>12-05 16:20</td><td>C-Q-01</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <span class="sec-label">D · Cảnh báo nhiệt độ (QA · WM)</span>
+        <div class="row" style="justify-content:space-between">
+          <div class="row" style="gap:28px">
+            <div><div class="muted">Đang mở</div><div style="font-size:26px;font-weight:700"><span class="tag">D-1</span>3</div></div>
+            <div><div class="muted">Quá hạn review 15 phút</div><div style="font-size:26px;font-weight:700;color:#b00"><span class="tag">D-2</span>1</div></div>
+          </div>
+          <div><span class="tag">D-4</span><span class="link">Mở hàng đợi cảnh báo →</span></div>
+        </div>
+        <table style="margin-top:8px">
+          <tr><th colspan="6"><span class="tag">D-3</span>Cảnh báo mở, hạn review sớm nhất trước</th></tr>
+          <tr><th>Thiết bị</th><th>Khu</th><th>Dải</th><th>Đỉnh</th><th>Bắt đầu</th><th>Hạn review</th></tr>
+          <tr class="overdue"><td>DL-C01</td><td>Khu C</td><td><span class="band chi">Mát</span></td><td style="color:#b00">8.4°C</td><td>09:05</td><td style="color:#b00"><b>09:20 · quá hạn</b></td></tr>
+          <tr><td>DL-F01</td><td>Khu F</td><td><span class="band fro">Đông</span></td><td style="color:#b00">-14.6°C</td><td>09:31</td><td>09:46</td></tr>
+          <tr><td>DL-A01</td><td>Khu A</td><td><span class="band amb">Thường</span></td><td style="color:#b00">26.3°C</td><td>09:38</td><td>09:53</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="section">
+        <span class="sec-label">E · Đơn xuất chờ xử lý (WM · DSP · WS chỉ E-2)</span>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="card"><span class="tag">E-1</span><div class="lbl">Đơn chờ phân bổ</div><div class="num">5</div><span class="link">Phân bổ lô →</span> <span class="muted">ORDER_ALLOCATION</span></div>
+          <div class="card"><span class="tag">E-2</span><div class="lbl">Đơn chờ kiểm xuất</div><div class="num">0</div><span class="link">Kiểm hàng xuất →</span> <span class="muted">OUTBOUND_DISPATCH</span></div>
+        </div>
+        <div class="muted" style="margin-top:6px">Đơn có ngày giao ≤ 2026-12-07: ORD-1001…ORD-1005.</div>
+      </div>
+      <div class="section">
+        <span class="sec-label">F · Nhập hàng hôm nay (WM · WS)</span>
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div class="card" style="flex:1"><span class="tag">F-1</span><div class="lbl">Dòng nhập chờ kiểm (2026-12-06)</div><div class="num">5</div><div class="muted">APT-01 SUP-003 · APT-02 SUP-002 · APT-03 SUP-001 · APT-04 SUP-004</div></div>
+          <span class="btn primary"><span class="tag">F-2</span>Kiểm hàng nhập →</span>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:8px">Biến thể theo vai trò và trạng thái (không phải bố cục thật — để review)</h2>
+    <div class="variants">
+      <div class="card">
+        <b>Nhân viên kho (WS) — máy dùng chung</b>
+        <div class="muted">Thấy: A, B (B-1…B-4), C-1 (chỉ số, không bảng), E-2, F. Không thấy: C-2, D, E-1.</div>
+        <div class="row" style="margin-top:8px"><div class="card" style="flex:1">Dòng chờ kiểm<div class="num">5</div></div><div class="card" style="flex:1">Đơn chờ kiểm xuất<div class="num">0</div></div></div>
+        <div class="card" style="margin-top:8px">Lô cách ly: <b style="color:#c60">2</b> <span class="muted">(chỉ xem số)</span></div>
+      </div>
+      <div class="card">
+        <b>QA</b> <span class="muted">thấy A, B, C, D; không thấy E, F</span><br>
+        <b>DSP</b> <span class="muted">thấy A, E (E-1, E-2); không thấy B, C, D, F</span><br><br>
+        <div class="card"><span class="tag">G-2</span><b>ADM · CS · AUD</b> — không gọi DASH-1:<br>“Tổng quan ca làm việc dành cho kho, QA và điều phối. Dùng menu bên trái để vào chức năng của bạn.”</div>
+        <div class="muted" style="margin-top:6px">DRV đăng nhập → chuyển thẳng DRIVER_SCHEDULE, không vào DASHBOARD.</div>
+      </div>
+      <div class="card">
+        <b>Đang tải lần đầu</b> (skeleton đúng bố cục thẻ)
+        <div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:80%"></div>
+        <b style="display:block;margin-top:10px">Rỗng</b>
+        <div class="ok" style="font-size:12px">Không có lô cách ly · Không có cảnh báo mở · Không có đơn chờ phân bổ</div>
+        <b style="display:block;margin-top:10px">Toàn bộ lỗi (5xx)</b>
+        <div class="alert" style="font-size:12px">M_08 Không kết nối được máy chủ. Vui lòng thử lại. · Mã tham chiếu 5d1e-90ab</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
