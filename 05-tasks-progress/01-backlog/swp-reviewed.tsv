@@ -1,0 +1,78 @@
+id	issue	scope	complexity	swp	calibration
+EP-01	1			56	tổng con
+T-101	2	8	2	12	approved
+T-102	3	5	2	8	unchanged
+T-103	4	5	2	8	unchanged
+T-104	5	3	2	5	unchanged
+T-105	6	5	3	10	unchanged
+T-106	7	2	2	3	unchanged
+T-107	8	3	1	4	unchanged
+T-108	9	3	3	6	unchanged
+EP-02	10			30	tổng con
+T-201	11	5	3	10	unchanged
+T-202	12	3	2	5	unchanged
+T-203	13	2	1	3	unchanged
+T-204	14	2	1	3	unchanged
+T-205	15	2	1	3	unchanged
+T-206	16	5	1	6	unchanged
+EP-03	17			23	tổng con
+T-301	18	3	1	4	unchanged
+T-302	19	5	3	10	unchanged
+T-303	20	3	1	4	unchanged
+T-304	21	3	1	4	unchanged
+T-305	22	1	1	1	approved
+EP-04	23			22	tổng con
+T-401	24	2	1	3	unchanged
+T-402	25	2	1	3	unchanged
+T-403	26	3	2	5	unchanged
+T-404	27	2	1	3	unchanged
+T-405	28	3	1	4	unchanged
+T-406	29	3	1	4	unchanged
+EP-05	30			49	tổng con
+T-501	31	3	1	4	unchanged
+T-502	32	5	2	8	unchanged
+T-503	33	3	2	5	unchanged
+T-504	34	5	5	15	approved
+T-505	35	2	1	3	unchanged
+T-506	36	3	3	6	unchanged
+T-507	37	5	2	8	unchanged
+EP-06	38			18	tổng con
+T-601	39	5	3	10	unchanged
+T-602	40	2	2	3	unchanged
+T-603	41	3	2	5	unchanged
+EP-07	42			31	tổng con
+T-701	43	3	3	6	unchanged
+T-702	44	5	3	10	unchanged
+T-703	45	3	2	5	unchanged
+T-704	46	3	2	5	unchanged
+T-705	47	3	2	5	approved
+EP-08	48			40	tổng con
+T-801	49	2	1	3	unchanged
+T-802	50	3	3	6	unchanged
+T-803	51	3	5	9	unchanged
+T-804	52	5	3	10	unchanged
+T-805	53	2	2	3	unchanged
+T-806	54	3	2	5	unchanged
+T-807	55	3	1	4	unchanged
+EP-09	56			89	tổng con
+T-901	57	3	3	6	approved
+T-902	58	5	2	8	unchanged
+T-903	59	3	2	5	unchanged
+T-904	60	3	3	6	unchanged
+T-905	61	3	3	6	unchanged
+T-906	62	2	2	3	unchanged
+T-907	63	3	2	5	unchanged
+T-908	64	3	3	6	unchanged
+T-909	65	2	3	4	unchanged
+T-910	66	3	2	5	unchanged
+T-911	67	2	5	6	unchanged
+T-912	68	3	2	5	unchanged
+T-913	69	3	2	5	unchanged
+T-914	70	2	2	3	unchanged
+T-915	71	3	2	5	unchanged
+T-916	72	3	2	5	unchanged
+T-917	73	3	2	5	unchanged
+T-918	74	1	1	1	unchanged
+EP-10	75			8	tổng con
+T-1001	76	3	1	4	unchanged
+T-1002	77	2	3	4	unchanged

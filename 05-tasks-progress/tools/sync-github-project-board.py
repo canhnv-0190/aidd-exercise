@@ -3,8 +3,10 @@
 
 Needs: gh token with the `project` scope (gh auth refresh -s project) and 01-backlog/github-issue-map.tsv
 (written by create-github-issues-from-backlog.py). Re-runnable: the project is found by title, existing items are reused.
-Usage (repo root): python3 05-tasks-progress/tools/sync-github-project-board.py
+Reads the reviewed SWP from 01-backlog/swp-reviewed.tsv (output of the estimate-swp skill, accepted by a person).
+Usage (repo root): python3 05-tasks-progress/tools/sync-github-project-board.py [--only "Field A,Field B"]
 """
+import argparse
 import csv
 import json
 import subprocess
@@ -21,7 +23,9 @@ SELECTS = {"Sprint": list(SPRINT_NAMES.values()), "Loại": ["Epic", "Task", "Bu
            "Ràng buộc": ["Giờ lái 2024", "Không"],
            "Thành viên (giả lập)": ["TL", "BE1", "BE2", "DATA", "FE1", "FE2", "QA1", "QA2", "INFRA", "BRSE"],
            "Epic": [f"EP-{i:02d}" for i in range(1, 11)]}
-NUMBERS = ["Story Points", "Ước lượng (h)", "Còn lại (h)"]
+NUMBERS = ["Story Points", "SWP (đã review)", "Ước lượng (h)", "Còn lại (h)"]
+ITERATION_FIELD = "Iteration"
+ITERATION_TITLES = {"S0": "Sprint 0 — Chuẩn bị", "S1": "Sprint 1", "S2": "Sprint 2", "S3": "Sprint 3", "S4": "Sprint 4"}
 
 
 def gh(*args):
@@ -70,29 +74,49 @@ def ensure_fields(number, project_id):
     return listing()
 
 
-def item_values(row, sim):
+def iteration_ids(project_id):
+    """Iteration title -> id; the iteration field itself is created once with createProjectV2Field (see AI-report.md)."""
+    data = graphql('query($id: ID!) { node(id: $id) { ... on ProjectV2 { field(name: "Iteration") { ... on ProjectV2IterationField {'
+                   ' configuration { iterations { id title } completedIterations { id title } } } } } } }', id=project_id)
+    conf = data["node"]["field"]["configuration"]
+    return {i["title"]: i["id"] for i in conf["iterations"] + conf["completedIterations"]}
+
+
+def remaining_hours(row, sim):
     s = sim.get(row["id"], {})
+    if row["sprint"] == "S0":
+        return "Done", 0.0
+    if s:
+        return s["status_end"], float(s["remaining_end"])
+    return "Todo", float(row["hours"])
+
+
+def item_values(row, sim, swp, tasks):
     if row["type"] == "epic":
         status = {"EP-01": "Done", "EP-02": "In Progress", "EP-03": "In Progress", "EP-09": "In Progress"}.get(row["id"], "Todo")
-        return {"Status": status, "Loại": "Epic", "Epic": row["id"], "Ràng buộc": "Giờ lái 2024" if row["constraint"] == DRIVER else "Không"}
-    if row["sprint"] == "S0":
-        status, remaining = "Done", 0.0
-    elif s:
-        status, remaining = s["status_end"], float(s["remaining_end"])
-    else:
-        status, remaining = "Todo", float(row["hours"])
-    return {"Status": status, "Loại": "Bug" if row["title"].startswith("[Bug]") else "Task", "Epic": row["parent"],
+        children = [t for t in tasks if t["parent"] == row["id"]]
+        return {"Status": status, "Loại": "Epic", "Epic": row["id"], "Ràng buộc": "Giờ lái 2024" if row["constraint"] == DRIVER else "Không",
+                "SWP (đã review)": float(swp[row["id"]]), "Ước lượng (h)": sum(float(t["hours"]) for t in children),
+                "Còn lại (h)": sum(remaining_hours(t, sim)[1] for t in children)}
+    status, remaining = remaining_hours(row, sim)
+    return {"Status": status, ITERATION_FIELD: ITERATION_TITLES[row["sprint"]], "SWP (đã review)": float(swp[row["id"]]), "Loại": "Bug" if row["title"].startswith("[Bug]") else "Task", "Epic": row["parent"],
             "Sprint": SPRINT_NAMES[row["sprint"]], "Ưu tiên": row["priority"], "Thành viên (giả lập)": row["owner"],
             "Ràng buộc": "Giờ lái 2024" if row["constraint"] == DRIVER else "Không",
             "Story Points": float(row["sp"]), "Ước lượng (h)": float(row["hours"]), "Còn lại (h)": remaining}
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", help="comma-separated field names to write (default: all)")
+    only = set(parser.parse_args().only.split(",")) if parser.parse_args().only else None
     rows = [r for r in read_tsv(BASE / "01-backlog/product-b-backlog.tsv") if r["type"] in ("epic", "task")]
+    tasks = [r for r in rows if r["type"] == "task"]
     sim = {r["task"]: r for r in read_tsv(BASE / "03-sprints/sprint-01/sprint-01-simulation.tsv")}
     issues = {r["id"]: r for r in read_tsv(BASE / "01-backlog/github-issue-map.tsv")}
+    swp = {r["id"]: r["swp"] for r in read_tsv(BASE / "01-backlog/swp-reviewed.tsv")}
     number, project_id = ensure_project()
     fields = ensure_fields(number, project_id)
+    iterations = iteration_ids(project_id)
     items = json.loads(gh("project", "item-list", str(number), "--owner", OWNER, "--format", "json", "--limit", "500"))["items"]
     by_issue = {str(i["content"].get("number")): i["id"] for i in items if i.get("content")}
 
@@ -100,10 +124,14 @@ def main():
         num = issues[row["id"]]["number"]
         item_id = by_issue.get(num) or json.loads(gh("project", "item-add", str(number), "--owner", OWNER, "--url",
                                                       f"https://github.com/{OWNER}/{REPO}/issues/{num}", "--format", "json"))["id"]
-        for name, value in item_values(row, sim).items():
+        for name, value in item_values(row, sim, swp, tasks).items():
+            if only and name not in only:
+                continue
             field = fields[name]
             args = ["project", "item-edit", "--id", item_id, "--project-id", project_id, "--field-id", field["id"]]
-            if isinstance(value, float):
+            if name == ITERATION_FIELD:
+                args += ["--iteration-id", iterations[value]]
+            elif isinstance(value, float):
                 args += ["--number", f"{value:g}"]
             else:
                 option = next(o["id"] for o in field["options"] if o["name"] == value)
