@@ -1,0 +1,262 @@
+id	type	parent	title	owner	sp	hours	sprint	priority	constraint	depends	spec	done_when
+EP-01	epic		Nền tảng kỹ thuật (hạ tầng, khung BE/FE, master dùng chung)								04-design/specs/_common/COLDCHAIN_DESIGN.md	
+T-101	task	EP-01	Hạ tầng AWS dev/test bằng Terraform	INFRA	5	16	S0	P1			04-design/specs/_common/adr/ADR-001-target-architecture-modular-monolith-aws.md	terraform apply dựng lại được môi trường dev từ đầu; không có secret trong repo
+S-101-1	subtask	T-101	VPC, ECS Fargate, RDS PostgreSQL 16, ElastiCache Redis, S3			8						
+S-101-2	subtask	T-101	ALB, CloudFront, WAF, Route 53			4						
+S-101-3	subtask	T-101	Secrets Manager, IAM role theo service			4						
+T-102	task	EP-01	CI/CD GitHub Actions → ECR → ECS	INFRA	3	10	S0	P1		T-101	04-design/specs/_common/adr/ADR-001-target-architecture-modular-monolith-aws.md	Merge vào main tự build, test, deploy lên dev
+S-102-1	subtask	T-102	Pipeline build + test BE/FE/optimizer			6						
+S-102-2	subtask	T-102	Deploy tự động lên dev, rollback 1 bước			4						
+T-103	task	EP-01	Khung NestJS modular monolith theo quy ước API chung	TL	5	18	S0	P1			04-design/specs/_common/api-conventions.md	Mọi lỗi trả đúng một dạng error-codes §1; có X-Correlation-Id; Idempotency-Key chạy với 1 API mẫu
+S-103-1	subtask	T-103	Khung module, config, logging			6						
+S-103-2	subtask	T-103	Bộ lọc lỗi chung, correlation ID, rate limit			6						
+S-103-3	subtask	T-103	Middleware Idempotency-Key (Redis 24h) + CSRF			6						
+T-104	task	EP-01	Khung Next.js: layout, sidebar theo vai trò, component dùng chung	FE1	5	20	S0	P1			04-design/specs/_common/wireframes/README.md	Sidebar hiện đúng menu 8 vai trò theo api-list; bảng/form dùng chung có trạng thái loading/empty/error
+S-104-1	subtask	T-104	Shell ứng dụng, i18n, giờ JST			8						
+S-104-2	subtask	T-104	Sidebar theo vai trò			4						
+S-104-3	subtask	T-104	Bảng, form, dialog xác nhận dùng chung			8						
+T-105	task	EP-01	Schema DB nền: bảng master, audit_events, công cụ migration	DATA	5	18	S1	P1		T-101	04-design/specs/system-design/database-design/COLDCHAIN_DB.md	Migration chạy lên/xuống sạch; mọi thao tác ghi sinh audit_events
+S-105-1	subtask	T-105	Migration bảng master (SKU, khách, nhà cung cấp, vị trí)			8						
+S-105-2	subtask	T-105	audit_events + service ghi audit			6						
+S-105-3	subtask	T-105	Dữ liệu mẫu cho dev/test			4						
+T-106	task	EP-01	Phiên bản dải nhiệt + API MST-2	BE1	3	13	S1	P1		T-105	04-design/specs/_common/adr/ADR-004-versioned-temperature-bands-and-driving-rules.md	Tra ngưỡng theo ngày đúng khoảng [from, to); biên 0/5/15/25/-18°C tính cả biên
+S-106-1	subtask	T-106	Bảng temperature_band_versions + truy vấn theo ngày			6						
+S-106-2	subtask	T-106	API MST-2			4						
+S-106-3	subtask	T-106	Unit test biên 3 dải			3						
+T-107	task	EP-01	Master xe/khoang nhiệt và tài xế (MST-1, MST-3)	BE2	3	11	S1	P1		T-105	04-design/specs/_common/api-list.md	Trả xe kèm khoang theo dải; tài xế kèm cờ thỏa thuận lao động
+S-107-1	subtask	T-107	Bảng vehicles, compartments, drivers			4						
+S-107-2	subtask	T-107	API MST-1, MST-3			4						
+S-107-3	subtask	T-107	Test			3						
+T-108	task	EP-01	Worker BullMQ + trạng thái job dùng chung	TL	3	10	S1	P1		T-103	04-design/specs/_common/COLDCHAIN_DESIGN.md	Job có trạng thái queued/running/done/failed, retry có giới hạn, xem được qua API
+S-108-1	subtask	T-108	Service worker, hàng đợi			6						
+S-108-2	subtask	T-108	Trạng thái job, retry, dead-letter			4						
+EP-02	epic		Đăng nhập, phân quyền, dashboard								04-design/specs/auth/screen-specification/LOGIN_SPEC.md	
+T-201	task	EP-02	Đăng nhập OIDC qua Cognito, phiên cookie (AUTH-1/2/3)	TL	8	20	S1	P1		T-103	04-design/specs/_common/adr/ADR-007-oidc-login-and-rbac-in-api.md	Đăng nhập bằng IdP khách (hoặc IdP test), MFA cho ADM/QA/DSP, cookie HttpOnly, đăng xuất huỷ phiên
+S-201-1	subtask	T-201	Cấu hình Cognito broker + IdP test			6						
+S-201-2	subtask	T-201	Callback PKCE, tạo phiên			8						
+S-201-3	subtask	T-201	CSRF token, hết hạn phiên			4						
+S-201-4	subtask	T-201	Đăng xuất			2						
+T-202	task	EP-02	Guard RBAC 8 vai trò + AUTH-4	BE1	3	12	S1	P1		T-201	04-design/specs/_common/api-list.md	Ma trận vai trò × API trong api-list có test 200/403 cho từng ô
+S-202-1	subtask	T-202	Guard vai trò theo api-list			6						
+S-202-2	subtask	T-202	API /me			2						
+S-202-3	subtask	T-202	Test ma trận 403			4						
+T-203	task	EP-02	Màn LOGIN	FE2	2	6	S1	P1		T-201	04-design/specs/auth/screen-specification/LOGIN_SPEC.md	Đúng các trạng thái trong spec (chuyển hướng, lỗi IdP, phiên hết hạn)
+S-203-1	subtask	T-203	Trang đăng nhập + chuyển hướng			4						
+S-203-2	subtask	T-203	Trạng thái lỗi			2						
+T-204	task	EP-02	API DASH-1 tổng hợp	BE2	3	9	S1	P1		T-105	04-design/specs/dashboard/screen-specification/DASHBOARD_SPEC.md	Số liệu tồn theo dải, lô cách ly, cảnh báo mở/quá hạn khớp dữ liệu mẫu
+S-204-1	subtask	T-204	Truy vấn tổng hợp			6						
+S-204-2	subtask	T-204	Test			3						
+T-205	task	EP-02	Màn DASHBOARD	FE2	3	11	S1	P1		T-204	04-design/specs/dashboard/screen-specification/DASHBOARD_SPEC.md	Thẻ hiển thị theo vai trò đúng spec; cảnh báo quá hạn tô đỏ
+S-205-1	subtask	T-205	Các thẻ số liệu			6						
+S-205-2	subtask	T-205	Hiển thị theo vai trò			3						
+S-205-3	subtask	T-205	Huy hiệu cảnh báo quá hạn			2						
+T-206	task	EP-02	QA: test case + chạy test đăng nhập, phân quyền, dashboard	QA1	3	10	S1	P1		T-202	04-design/specs/auth/screen-specification/LOGIN_SPEC.md	Test case đã review; 100% case P1 đã chạy, bug ghi issue
+S-206-1	subtask	T-206	Viết test case			5						
+S-206-2	subtask	T-206	Chạy test			5						
+EP-03	epic		Nhập hàng (kiểm hàng nhập, cách ly theo dải nhiệt)								04-design/specs/inbound/screen-specification/INBOUND_CHECK_SPEC.md	
+T-301	task	EP-03	API INB-1 dòng nhập dự kiến + gợi ý vị trí	BE2	3	12	S1	P1		T-105	04-design/specs/_common/api-list.md	Trả dòng nhập theo ngày/trạng thái kèm dải hiệu lực và suggested_locations đúng dải
+S-301-1	subtask	T-301	Truy vấn dòng nhập			5						
+S-301-2	subtask	T-301	Gợi ý vị trí theo dải và sức chứa			4						
+S-301-3	subtask	T-301	Test			3						
+T-302	task	EP-03	API INB-2 ghi kiểm hàng nhập: nhận / cách ly / từ chối	BE1	8	24	S1	P1		T-106, T-301	04-design/specs/inbound/technical-design/RECEIVE_INBOUND_TECH.md	Ngoài dải → lô CÁCH LY; bao bì hỏng → từ chối, không tạo lô; thiếu nguồn gốc gạo / mã bò sai → chặn; gửi lại cùng key không tạo lô thứ hai
+S-302-1	subtask	T-302	Validate dải nhiệt, truy xuất gạo/bò			6						
+S-302-2	subtask	T-302	Transaction tạo lô / cách ly / từ chối			8						
+S-302-3	subtask	T-302	Idempotency + ảnh lên S3			5						
+S-302-4	subtask	T-302	Test biên nhiệt 3 dải và các nhánh			5						
+T-303	task	EP-03	Màn INBOUND_CHECK	FE1	5	16	S1	P1		T-302	04-design/specs/inbound/screen-specification/INBOUND_CHECK_SPEC.md	Đủ item, validate, trạng thái theo spec; ảnh chụp từ camera điện thoại
+S-303-1	subtask	T-303	Form kiểm hàng + gợi ý dải			8						
+S-303-2	subtask	T-303	Chụp và tải ảnh			4						
+S-303-3	subtask	T-303	Trạng thái kết quả (nhận / cách ly / từ chối)			4						
+T-304	task	EP-03	QA nhập hàng	QA1	5	14	S1	P1		T-303	04-design/specs/inbound/screen-specification/INBOUND_CHECK_SPEC.md	Có case biên cho cả 3 dải và truy xuất gạo/bò; 100% case P1 đã chạy
+S-304-1	subtask	T-304	Viết test case (biên 3 dải, gạo, bò)			6						
+S-304-2	subtask	T-304	Chạy test			8						
+T-305	task	EP-03	[Bug] Hàng ở đúng -18°C bị xếp ngoài dải 冷凍 (phát sinh giữa Sprint 1)	BE1	1	3	S1	P1		T-302	04-design/specs/_common/spec-conventions.md	Biên ≤ -18°C tính là trong dải; thêm test biên -18.0 / -17.9
+S-305-1	subtask	T-305	Sửa so sánh biên, thêm test			2						
+S-305-2	subtask	T-305	QA test lại			1						
+EP-04	epic		Tồn kho và trạng thái lô								04-design/specs/inventory/screen-specification/INVENTORY_LIST_SPEC.md	
+T-401	task	EP-04	API INV-1 tra cứu lô (lọc, sắp FEFO, phân trang)	BE2	3	12	S2	P1		T-302	04-design/specs/inventory/screen-specification/INVENTORY_LIST_SPEC.md	Đủ bộ lọc trong api-list; mặc định sắp theo hạn tăng dần
+S-401-1	subtask	T-401	Truy vấn + bộ lọc			6						
+S-401-2	subtask	T-401	Phân trang, sắp xếp			3						
+S-401-3	subtask	T-401	Test			3						
+T-402	task	EP-04	API INV-2 chi tiết lô + lịch sử sự kiện	BE2	2	8	S2	P1		T-401	04-design/specs/inventory/screen-specification/LOT_DETAIL_SPEC.md	Trả lịch sử sự kiện đúng thứ tự; phân bổ mở lọc released_at IS NULL
+S-402-1	subtask	T-402	Truy vấn chi tiết + sự kiện			5						
+S-402-2	subtask	T-402	Test			3						
+T-403	task	EP-04	API INV-3 cách ly / giải phóng / huỷ lô	BE1	5	18	S2	P1		T-302	04-design/specs/inventory/technical-design/CHANGE_LOT_STATUS_TECH.md	Chỉ chuyển trạng thái hợp lệ; huỷ lô giải phóng phân bổ mềm; QA mới được giải phóng/huỷ
+S-403-1	subtask	T-403	Máy trạng thái lô			6						
+S-403-2	subtask	T-403	Giải phóng phân bổ mềm khi huỷ			5						
+S-403-3	subtask	T-403	Phân quyền, cấm tự duyệt			3						
+S-403-4	subtask	T-403	Test			4						
+T-404	task	EP-04	Màn INVENTORY_LIST	FE1	3	12	S2	P1		T-401	04-design/specs/inventory/screen-specification/INVENTORY_LIST_SPEC.md	Lô còn ≤ 7 ngày tô đỏ; bộ lọc đúng spec
+S-404-1	subtask	T-404	Bảng + bộ lọc			8						
+S-404-2	subtask	T-404	Tô màu cận hạn, loại hạn			4						
+T-405	task	EP-04	Màn LOT_DETAIL + dialog đổi trạng thái	FE2	3	12	S2	P1		T-402, T-403	04-design/specs/inventory/screen-specification/LOT_DETAIL_SPEC.md	Dialog bắt buộc lý do; nút ẩn theo vai trò
+S-405-1	subtask	T-405	Màn chi tiết + lịch sử			7						
+S-405-2	subtask	T-405	Dialog đổi trạng thái			5						
+T-406	task	EP-04	QA tồn kho	QA2	3	12	S2	P1		T-405	04-design/specs/inventory/screen-specification/LOT_DETAIL_SPEC.md	100% case P1 đã chạy
+S-406-1	subtask	T-406	Viết test case			5						
+S-406-2	subtask	T-406	Chạy test			7						
+EP-05	epic		Phân bổ đơn xuất (消費期限, khung hạn, 日付逆転, FEFO)								04-design/specs/outbound/technical-design/ALLOCATE_ORDER_TECH.md	
+T-501	task	EP-05	Quy tắc khung hạn theo hợp đồng khách × SKU	BE1	3	10	S2	P1		T-105	04-design/specs/_common/spec-conventions.md	1/3, 1/2 làm tròn xuống; chưa có quy tắc → chặn phân bổ (BR_NO_WINDOW_RULE)
+S-501-1	subtask	T-501	Bảng quy tắc + service tính hạn chót			6						
+S-501-2	subtask	T-501	Test bảng giá trị			4						
+T-502	task	EP-05	Lịch sử giao bất biến + mốc 日付逆転 + OUT-5	DATA	5	16	S2	P1		T-105	04-design/specs/_common/adr/ADR-003-date-reversal-from-immutable-shipment-history.md	Mốc = max hạn các dòng SHIPPED/OPENING_BALANCE chưa đảo; sửa lịch sử chỉ bằng dòng đảo
+S-502-1	subtask	T-502	Bảng shipment_history + dòng đảo			6						
+S-502-2	subtask	T-502	Truy vấn mốc theo khách × SKU			4						
+S-502-3	subtask	T-502	API OUT-5			3						
+S-502-4	subtask	T-502	Test			3						
+T-503	task	EP-05	OUT-1, OUT-2: lô ứng viên, lý do loại theo thứ tự D2, gợi ý FEFO	BE2	8	22	S2	P1		T-501, T-502	04-design/specs/system-design/api-design/outbound/OUT_2_API.md	Thứ tự loại 消費期限 → dải → cách ly → khung hạn → 日付逆転 → FEFO; mỗi lô bị loại có đúng một BR_*
+S-503-1	subtask	T-503	Chuỗi loại lô theo thứ tự			8						
+S-503-2	subtask	T-503	Gợi ý FEFO, tách nhiều lô / dòng			4						
+S-503-3	subtask	T-503	Lý do BR_* và thông báo			4						
+S-503-4	subtask	T-503	Test dạng bảng cho từng quy tắc			6						
+T-504	task	EP-05	OUT-3 xác nhận phân bổ nguyên tử, khoá dòng	TL	8	22	S2	P1		T-503	04-design/specs/outbound/technical-design/ALLOCATE_ORDER_TECH.md	Khoá đúng thứ tự chung; trừ tồn khi phân bổ; dữ liệu cũ → 409 STALE; 2 phiên song song không phân bổ trùng
+S-504-1	subtask	T-504	Khoá đơn → advisory khách × SKU → lô theo lot_id			8						
+S-504-2	subtask	T-504	Trừ tồn khả dụng, phát hiện STALE			5						
+S-504-3	subtask	T-504	Idempotency			3						
+S-504-4	subtask	T-504	Test tranh chấp 2 phiên			6						
+T-505	task	EP-05	OUT-7 giải phóng một phân bổ	BE1	2	7	S2	P2		T-504	04-design/specs/_common/api-list.md	Giải phóng mềm, bắt buộc lý do, trả lại tồn khả dụng
+S-505-1	subtask	T-505	API + trả tồn			4						
+S-505-2	subtask	T-505	Test			3						
+T-506	task	EP-05	Màn ORDER_ALLOCATION	FE1	8	22	S2	P1		T-503, T-504	04-design/specs/outbound/screen-specification/ORDER_ALLOCATION_SPEC.md	Lô bị loại hiện lý do; 409 STALE hiện M_07 và tải lại; cập nhật realtime
+S-506-1	subtask	T-506	Danh sách đơn			5						
+S-506-2	subtask	T-506	Bảng lô ứng viên + lý do loại			8						
+S-506-3	subtask	T-506	Xác nhận, xử lý STALE			5						
+S-506-4	subtask	T-506	Cập nhật realtime (WebSocket)			4						
+T-507	task	EP-05	QA phân bổ: ma trận quy tắc + đồng thời	QA1	5	16	S2	P1		T-506	04-design/specs/outbound/technical-design/ALLOCATE_ORDER_TECH.md	Mỗi quy tắc loại lô có case đạt/không đạt; có case 2 người phân bổ cùng lô
+S-507-1	subtask	T-507	Viết test case			8						
+S-507-2	subtask	T-507	Chạy test			8						
+EP-06	epic		Kiểm hàng xuất								04-design/specs/outbound/technical-design/DISPATCH_ORDER_TECH.md	
+T-601	task	EP-06	OUT-4 kiểm xuất: quét lô, nhiệt khoang xe, seal, ghi lịch sử giao	BE2	8	24	S3	P1		T-504	04-design/specs/system-design/api-design/outbound/OUT_4_API.md	Quét sai lô / sai số lượng → chặn; khoang ngoài dải → chặn; kiểm lại 日付逆転 cùng khoá với phân bổ; ghi shipment_history
+S-601-1	subtask	T-601	Đối chiếu lô và số lượng quét			6						
+S-601-2	subtask	T-601	Nhiệt khoang xe, seal			4						
+S-601-3	subtask	T-601	Kiểm lại 日付逆転 với cùng khoá advisory			6						
+S-601-4	subtask	T-601	Ghi shipment_history			4						
+S-601-5	subtask	T-601	Test			4						
+T-602	task	EP-06	Màn OUTBOUND_DISPATCH (PWA quét mã)	FE2	5	14	S3	P1		T-601	04-design/specs/outbound/screen-specification/OUTBOUND_DISPATCH_SPEC.md	Quét bằng camera; lỗi chặn hiện đúng M_xx
+S-602-1	subtask	T-602	Quét mã bằng camera			6						
+S-602-2	subtask	T-602	Form xe, nhiệt, seal			4						
+S-602-3	subtask	T-602	Trạng thái lỗi			4						
+T-603	task	EP-06	QA kiểm xuất	QA2	3	12	S3	P1		T-602	04-design/specs/outbound/screen-specification/OUTBOUND_DISPATCH_SPEC.md	100% case P1 đã chạy, gồm case đảo ngày xảy ra giữa phân bổ và xuất
+S-603-1	subtask	T-603	Viết test case			5						
+S-603-2	subtask	T-603	Chạy test			7						
+EP-07	epic		Nhiệt độ và cảnh báo HACCP								04-design/specs/temperature/technical-design/IMPORT_LOGGER_FILE_TECH.md	
+T-701	task	EP-07	Bảng temperature_readings chia partition + logger_uploads	DATA	3	11	S3	P1		T-105	04-design/specs/_common/adr/ADR-005-logger-csv-import-and-partitioned-readings.md	Partition theo tháng tạo tự động; khoá unique (device_id, recorded_at)
+S-701-1	subtask	T-701	Partition theo tháng (pg_partman)			6						
+S-701-2	subtask	T-701	Bảng logger_uploads, logger_devices			3						
+S-701-3	subtask	T-701	Test			2						
+T-702	task	EP-07	TMP-1/TMP-4 upload CSV + job import + gộp cảnh báo	BE1	8	24	S3	P1		T-701, T-108	04-design/specs/temperature/technical-design/IMPORT_LOGGER_FILE_TECH.md	Dòng lỗi có mã §4; file trùng hash → DUPLICATE; bản ghi đã có → rows_duplicate; cảnh báo nối qua 2 file
+S-702-1	subtask	T-702	Đọc CSV, mã loại dòng			6						
+S-702-2	subtask	T-702	COPY + bỏ trùng			6						
+S-702-3	subtask	T-702	Gộp chuỗi ngoài dải thành cảnh báo			8						
+S-702-4	subtask	T-702	Test			4						
+T-703	task	EP-07	TMP-2/TMP-3 hàng đợi + review cảnh báo	BE2	3	11	S3	P1		T-702	04-design/specs/system-design/api-design/temperature/TMP_3_API.md	Hạn review = processed_at + 15 phút; review bắt buộc ghi chú
+S-703-1	subtask	T-703	Hàng đợi + số mở / quá hạn			5						
+S-703-2	subtask	T-703	Review có ghi chú			3						
+S-703-3	subtask	T-703	Tính quá hạn			3						
+T-704	task	EP-07	Màn ALARM_QUEUE	FE1	5	15	S3	P1		T-703	04-design/specs/temperature/screen-specification/ALARM_QUEUE_SPEC.md	Upload hiện tiến độ job; cảnh báo quá hạn tô đỏ
+S-704-1	subtask	T-704	Upload + theo dõi job			5						
+S-704-2	subtask	T-704	Bảng hàng đợi			5						
+S-704-3	subtask	T-704	Dialog review			3						
+S-704-4	subtask	T-704	Tô quá hạn			2						
+T-705	task	EP-07	QA nhiệt độ	QA2	3	12	S3	P1		T-704	04-design/specs/temperature/screen-specification/ALARM_QUEUE_SPEC.md	Có case file lỗi dòng, file trùng, ca nối 2 file
+S-705-1	subtask	T-705	Viết test case			5						
+S-705-2	subtask	T-705	Chạy test			7						
+EP-08	epic		Lập tuyến giao hàng (VRP: khung giờ, tải trọng, khoang nhiệt)								04-design/specs/delivery-scheduling/technical-design/OPTIMIZE_ROUTES_TECH.md	
+T-801	task	EP-08	Dữ liệu điểm giao: toạ độ, khung giờ nhận, service time	DATA	3	10	S4	P1		T-105	04-design/specs/system-design/database-design/COLDCHAIN_DB.md	Điểm thiếu toạ độ bị đánh dấu (BR_POINT_NO_COORDINATES)
+S-801-1	subtask	T-801	Bảng delivery_points + khung giờ			5						
+S-801-2	subtask	T-801	Kiểm toạ độ, dữ liệu mẫu 30 điểm			5						
+T-802	task	EP-08	Ma trận quãng đường (Google Routes) + cache + timeout	BE2	5	16	S4	P1		T-801	04-design/specs/delivery-scheduling/technical-design/OPTIMIZE_ROUTES_TECH.md	Lỗi / quá thời gian → EXTERNAL_UNAVAILABLE; gọi lại cùng cặp điểm dùng cache
+S-802-1	subtask	T-802	Client Compute Route Matrix			5						
+S-802-2	subtask	T-802	Cache theo cặp điểm			4						
+S-802-3	subtask	T-802	Timeout, lỗi dịch vụ ngoài			4						
+S-802-4	subtask	T-802	Test			3						
+T-803	task	EP-08	Optimizer FastAPI + OR-Tools: khung giờ, tải trọng, khoang nhiệt	TL	8	24	S4	P1		T-802	04-design/specs/delivery-scheduling/technical-design/OPTIMIZE_ROUTES_TECH.md	Giải 30 xe / 300 điểm trong giới hạn thời gian; đơn không xếp được có lý do
+S-803-1	subtask	T-803	Mô hình VRPTW			10						
+S-803-2	subtask	T-803	Khoang nhiệt, sức chứa			6						
+S-803-3	subtask	T-803	Giới hạn thời gian giải			4						
+S-803-4	subtask	T-803	pytest			4						
+T-804	task	EP-08	DLV-0/1/2/7: tạo phương án, chạy job nền, huỷ	BE1	5	16	S4	P1		T-803, T-108	04-design/specs/system-design/api-design/delivery-scheduling/DLV_1_API.md	Job lỗi → trạng thái failed + error_message; huỷ được job đang chạy
+S-804-1	subtask	T-804	API tạo / tìm / xem phương án			6						
+S-804-2	subtask	T-804	Điều phối job tối ưu			6						
+S-804-3	subtask	T-804	Lý do đơn chưa xếp			4						
+T-805	task	EP-08	DLV-3 chỉnh tay điểm dừng	BE1	3	10	S4	P1		T-804, T-912	04-design/specs/_common/api-list.md	Mỗi lần chỉnh gọi lại validator giờ lái và trả vi phạm mới
+S-805-1	subtask	T-805	API đổi thứ tự / chuyển xe			6						
+S-805-2	subtask	T-805	Test			4						
+T-806	task	EP-08	Màn ROUTE_PLANNING: bản đồ, kéo thả, đơn chưa xếp	FE1	8	20	S4	P1		T-804	04-design/specs/delivery-scheduling/screen-specification/ROUTE_PLANNING_SPEC.md	Đủ item spec trừ phần vi phạm giờ lái (tách sang T-914)
+S-806-1	subtask	T-806	Bản đồ tuyến			8						
+S-806-2	subtask	T-806	Kéo thả điểm dừng			8						
+S-806-3	subtask	T-806	Bảng đơn chưa xếp + lý do			4						
+T-807	task	EP-08	QA lập tuyến (phần VRP)	QA1	5	16	S4	P1		T-806	04-design/specs/delivery-scheduling/screen-specification/ROUTE_PLANNING_SPEC.md	Case khung giờ, khoang nhiệt, sức chứa, thiếu toạ độ
+S-807-1	subtask	T-807	Viết test case			6						
+S-807-2	subtask	T-807	Chạy test			10						
+EP-09	epic		Tuân thủ giới hạn giờ lái 2024 (改善基準告示)						GIO-LAI-2024		04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	
+T-901	task	EP-09	Spike: đối chiếu 解釈通達 基発1223第3号 (ngày đặc định, 1日 = 24h, 起算日 2 tuần)	BRSE	3	12	S1	P1	GIO-LAI-2024		04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	Bảng cách hiểu từng quy tắc có trích nguồn; câu hỏi gửi khách (起算日, thỏa thuận lao động)
+S-901-1	subtask	T-901	Đọc thông tư, lập bảng cách hiểu			6						
+S-901-2	subtask	T-901	Q&A với khách			3						
+S-901-3	subtask	T-901	Cập nhật technical design			3						
+T-902	task	EP-09	Bộ ca kiểm thử luật (golden cases) cho từng quy tắc R_*	QA1	5	14	S2	P1	GIO-LAI-2024	T-901	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	≥ 5 case / quy tắc, có biên đúng ngưỡng; BrSE ký duyệt kết quả mong đợi
+S-902-1	subtask	T-902	Viết case theo thông tư			10						
+S-902-2	subtask	T-902	Review với BrSE			4						
+T-903	task	EP-09	Phiên bản quy tắc giờ lái + cờ thỏa thuận lao động (310h, 3.400h)	BE2	3	11	S1	P1	GIO-LAI-2024	T-105	04-design/specs/_common/adr/ADR-004-versioned-temperature-bands-and-driving-rules.md	Ngưỡng R_* lưu theo phiên bản có ngày hiệu lực; tài xế có cờ thỏa thuận
+S-903-1	subtask	T-903	Bảng phiên bản quy tắc			4						
+S-903-2	subtask	T-903	Dữ liệu ngưỡng R_* ban đầu			2						
+S-903-3	subtask	T-903	Cờ thỏa thuận lao động theo tài xế			3						
+S-903-4	subtask	T-903	Test			2						
+T-904	task	EP-09	Ghi sự kiện ca tài xế DLV-6 / DLV-9 + sự kiện đảo	BE1	5	15	S3	P1	GIO-LAI-2024	T-903	04-design/specs/delivery-scheduling/screen-specification/DRIVER_SCHEDULE_SPEC.md	Sai thứ tự → BR_EVENT_ORDER; sửa bằng sự kiện đảo, không ghi đè
+S-904-1	subtask	T-904	Mô hình sự kiện + kiểm thứ tự			6						
+S-904-2	subtask	T-904	DSP nhập tay, sự kiện đảo			5						
+S-904-3	subtask	T-904	Test			4						
+T-905	task	EP-09	Dựng dòng thời gian ca theo tài xế	TL	5	16	S3	P1	GIO-LAI-2024	T-904	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	Tách đoạn lái / nghỉ / làm; ca qua nửa đêm; 1日 = 24h tính từ giờ bắt đầu ca
+S-905-1	subtask	T-905	Dựng đoạn lái / nghỉ / làm việc			8						
+S-905-2	subtask	T-905	Ca qua nửa đêm, cửa sổ 24h			4						
+S-905-3	subtask	T-905	Test			4						
+T-906	task	EP-09	Quy tắc R_CONTINUOUS (4h lái, nghỉ đủ 30 phút)	BE2	3	10	S3	P1	GIO-LAI-2024	T-905	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	Qua toàn bộ golden case của quy tắc
+S-906-1	subtask	T-906	Cài đặt quy tắc			6						
+S-906-2	subtask	T-906	Chạy golden case			4						
+T-907	task	EP-09	Quy tắc R_DAILY_BINDING (13h / tối đa 15h) và R_REST (11h / tối thiểu 9h)	BE2	3	10	S3	P1	GIO-LAI-2024	T-905	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	Qua toàn bộ golden case; phân biệt mức HARD / WARN
+S-907-1	subtask	T-907	Cài đặt 2 quy tắc			6						
+S-907-2	subtask	T-907	Chạy golden case			4						
+T-908	task	EP-09	Quy tắc R_DRIVING_2DAY (9h) và R_DRIVING_2WEEK (44h)	TL	5	14	S3	P1	GIO-LAI-2024	T-905, T-901	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	Ngày đặc định vi phạm khi cả 2 trung bình > 9h; block 14 ngày theo 起算日 khách chốt
+S-908-1	subtask	T-908	Trung bình 2 ngày theo ngày đặc định			5						
+S-908-2	subtask	T-908	Block 2 tuần theo 起算日			5						
+S-908-3	subtask	T-908	Chạy golden case			4						
+T-909	task	EP-09	Quy tắc R_MONTHLY_BINDING có thỏa thuận (284h / 310h, ≤ 6 tháng, ≤ 3 tháng liên tiếp)	BE1	5	14	S4	P1	GIO-LAI-2024	T-905	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	Đếm đúng số tháng vượt 284h trong năm và số tháng liên tiếp
+S-909-1	subtask	T-909	Cộng dồn thực tế + kế hoạch			6						
+S-909-2	subtask	T-909	Đếm tháng vượt, tháng liên tiếp			4						
+S-909-3	subtask	T-909	Chạy golden case			4						
+T-910	task	EP-09	Kiểm cấp tuyến: ước tính > 24h, khung giờ nhận, mức HARD / WARN	BE1	3	10	S4	P1	GIO-LAI-2024	T-905	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	Tuyến > 24h không phát hành được (BR_ROUTE_ESTIMATE_OVER_24H)
+S-910-1	subtask	T-910	Kiểm tuyến + phân mức			6						
+S-910-2	subtask	T-910	Test			4						
+T-911	task	EP-09	Chèn điểm nghỉ trong optimizer (time dimension, break intervals)	TL	8	22	S4	P1	GIO-LAI-2024	T-803, T-906, T-907	04-design/specs/delivery-scheduling/technical-design/OPTIMIZE_ROUTES_TECH.md	Tuyến đề xuất có điểm nghỉ trước 4h lái; không vượt giới hạn ca theo giờ còn lại của tài xế
+S-911-1	subtask	T-911	Mô hình điểm nghỉ trong OR-Tools			10						
+S-911-2	subtask	T-911	Giới hạn ca theo giờ còn lại của tài xế			6						
+S-911-3	subtask	T-911	pytest			6						
+T-912	task	EP-09	Validator độc lập sau optimizer + ghi route_violations	BE2	5	14	S4	P1	GIO-LAI-2024	T-906, T-907, T-908, T-909, T-910	04-design/specs/_common/adr/ADR-006-route-optimizer-with-independent-driver-hours-validator.md	Mọi phương án qua validator trước khi lưu; vi phạm ghi đủ khoảng thời gian, ngưỡng, thực tế
+S-912-1	subtask	T-912	Gọi validator sau optimizer và sau chỉnh tay			6						
+S-912-2	subtask	T-912	Ghi route_violations			4						
+S-912-3	subtask	T-912	Test tích hợp			4						
+T-913	task	EP-09	DLV-4 phát hành có phiên bản quy tắc + lý do WARN; DLV-10 tài xế xác nhận	BE2	3	10	S4	P1	GIO-LAI-2024	T-912	04-design/specs/system-design/api-design/delivery-scheduling/DLV_4_API.md	Còn HARD → chặn; WARN phải có lý do; tuyến gắn id phiên bản quy tắc
+S-913-1	subtask	T-913	Phát hành có phiên bản			6						
+S-913-2	subtask	T-913	Tài xế xác nhận phiên bản mới			4						
+T-914	task	EP-09	Hiển thị vi phạm giờ lái trên ROUTE_PLANNING	FE2	3	10	S4	P1	GIO-LAI-2024	T-806, T-912	04-design/specs/delivery-scheduling/screen-specification/ROUTE_PLANNING_SPEC.md	HARD đỏ chặn nút phát hành; WARN vàng bắt nhập lý do
+S-914-1	subtask	T-914	Panel vi phạm theo tài xế			6						
+S-914-2	subtask	T-914	Chặn phát hành, nhập lý do			4						
+T-915	task	EP-09	Màn DRIVER_SCHEDULE (PWA): lịch trình, điểm nghỉ, ghi ca	FE2	5	16	S4	P1	GIO-LAI-2024	T-904, T-913	04-design/specs/delivery-scheduling/screen-specification/DRIVER_SCHEDULE_SPEC.md	Tài xế ghi bắt đầu / nghỉ / kết thúc ca; thấy điểm nghỉ bắt buộc
+S-915-1	subtask	T-915	Lịch trình + điểm nghỉ			6						
+S-915-2	subtask	T-915	Nút ghi sự kiện ca			6						
+S-915-3	subtask	T-915	Xác nhận phiên bản tuyến mới			4						
+T-916	task	EP-09	Báo cáo sự cố bất khả kháng: kết quả gốc + kết quả loại trừ (DLV-8)	BE1	3	10	S4	P2	GIO-LAI-2024	T-912	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	Không ghi đè route_violations; kiểm phát hành vẫn dùng kết quả gốc
+S-916-1	subtask	T-916	API báo / duyệt sự cố			5						
+S-916-2	subtask	T-916	Báo cáo gốc + loại trừ			5						
+T-917	task	EP-09	QA tuân thủ giờ lái: chạy golden case + E2E phát hành	QA1	5	16	S4	P1	GIO-LAI-2024	T-913, T-914	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	100% golden case qua; E2E lập → chỉnh → phát hành
+S-917-1	subtask	T-917	Chạy golden case qua API			6						
+S-917-2	subtask	T-917	E2E lập tuyến → phát hành			10						
+T-918	task	EP-09	Hiệu năng validator (30 xe, lịch sử 2 tuần)	TL	2	6	S4	P2	GIO-LAI-2024	T-912	04-design/specs/delivery-scheduling/technical-design/VALIDATE_DRIVER_HOURS_TECH.md	Kiểm 30 tài xế < 2 giây
+S-918-1	subtask	T-918	Dữ liệu tải + đo			6						
+EP-10	epic		Chất lượng xuyên suốt (E2E, đồng thời)								04-design/specs/_common/COLDCHAIN_DESIGN.md	
+T-1001	task	EP-10	E2E Playwright: nhập → phân bổ → xuất	QA2	5	14	S3	P1		T-602	04-design/specs/_common/COLDCHAIN_DESIGN.md	Luồng chính chạy trong CI trên môi trường test
+S-1001-1	subtask	T-1001	Kịch bản E2E			10						
+S-1001-2	subtask	T-1001	Đưa vào CI			4						
+T-1002	task	EP-10	Test đồng thời phân bổ + xuất cùng khách × SKU	TL	3	10	S3	P1		T-601	04-design/specs/outbound/technical-design/DISPATCH_ORDER_TECH.md	Không lọt 日付逆転 khi 2 thao tác chạy song song
+S-1002-1	subtask	T-1002	Kịch bản tranh chấp			6						
+S-1002-2	subtask	T-1002	Chạy, ghi kết quả			4						
